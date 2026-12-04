@@ -1,10 +1,10 @@
 ---
 change_id: testing-runner-bootstrap
 title: Bootstrap Vitest test runner with CI gate and one seed unit test
-status: implemented
+status: archived
 created: 2026-12-04
 updated: 2026-12-04
-archived_at: null
+archived_at: 2026-12-04T10:42:29Z
 ---
 
 ## Notes
