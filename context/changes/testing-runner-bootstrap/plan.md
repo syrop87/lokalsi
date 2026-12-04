@@ -272,13 +272,13 @@ Not applicable. This adds a dev dependency, and no runtime code changes.
 
 #### Automated
 
-- [x] 2.1 `.github/workflows/ci.yml` has a `npm test` step in the `ci` job between `npx astro check` and `npm run build`
-- [x] 2.2 `context/foundation/test-plan.md` §6.1 no longer contains "TBD"
-- [x] 2.3 `npm test` still exits 0
-- [x] 2.4 `npx prettier --check context/foundation/test-plan.md CLAUDE.md README.md` passes
-- [x] 2.5 CLAUDE.md lists `npm test` and `npm run test:watch` under `## Commands` and has a unit-test bullet under `### Key conventions` that points to test-plan §6.1
+- [x] 2.1 `.github/workflows/ci.yml` has a `npm test` step in the `ci` job between `npx astro check` and `npm run build` — 32cd0f0
+- [x] 2.2 `context/foundation/test-plan.md` §6.1 no longer contains "TBD" — 32cd0f0
+- [x] 2.3 `npm test` still exits 0 — 32cd0f0
+- [x] 2.4 `npx prettier --check context/foundation/test-plan.md CLAUDE.md README.md` passes — 32cd0f0
+- [x] 2.5 CLAUDE.md lists `npm test` and `npm run test:watch` under `## Commands` and has a unit-test bullet under `### Key conventions` that points to test-plan §6.1 — 32cd0f0
 
 #### Manual
 
-- [ ] 2.6 After pushing `feat/testing-runner-bootstrap`, the GitHub Actions `ci` job is green and its `npm test` step log shows the seed tests passing
-- [ ] 2.7 Test-plan §6.1 reads as enough to add a new unit test without opening this plan
+- [x] 2.6 After pushing `feat/testing-runner-bootstrap`, the GitHub Actions `ci` job is green and its `npm test` step log shows the seed tests passing
+- [x] 2.7 Test-plan §6.1 reads as enough to add a new unit test without opening this plan
