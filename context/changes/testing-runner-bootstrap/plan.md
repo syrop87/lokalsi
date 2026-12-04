@@ -257,26 +257,26 @@ Not applicable. This adds a dev dependency, and no runtime code changes.
 
 #### Automated
 
-- [x] 1.1 `npm test` exits 0 and reports 1 test file passed with every seed case passing
-- [x] 1.2 `npx eslint vitest.config.ts src/lib/auth-form.test.ts` reports no errors
-- [x] 1.3 `npx astro check` reports 0 errors
-- [x] 1.4 `npm run build` still succeeds
-- [x] 1.5 Deliberate break: removing `.trim()` from the returned email in `src/lib/auth-form.ts` makes `npm test` exit non-zero; reverting restores green, and `git diff src/lib/auth-form.ts` is empty afterwards
+- [x] 1.1 `npm test` exits 0 and reports 1 test file passed with every seed case passing — f443069
+- [x] 1.2 `npx eslint vitest.config.ts src/lib/auth-form.test.ts` reports no errors — f443069
+- [x] 1.3 `npx astro check` reports 0 errors — f443069
+- [x] 1.4 `npm run build` still succeeds — f443069
+- [x] 1.5 Deliberate break: removing `.trim()` from the returned email in `src/lib/auth-form.ts` makes `npm test` exit non-zero; reverting restores green, and `git diff src/lib/auth-form.ts` is empty afterwards — f443069
 
 #### Manual
 
-- [x] 1.6 Reviewer reads `src/lib/auth-form.test.ts` and confirms each expected value traces to the doc comment or web standard, except the two trim cases, which are labelled as pinned behaviour
-- [x] 1.7 `npm run test:watch` starts, re-runs on saving the test file, and exits with `q`
+- [x] 1.6 Reviewer reads `src/lib/auth-form.test.ts` and confirms each expected value traces to the doc comment or web standard, except the two trim cases, which are labelled as pinned behaviour — f443069
+- [x] 1.7 `npm run test:watch` starts, re-runs on saving the test file, and exits with `q` — f443069
 
 ### Phase 2: CI gate and docs
 
 #### Automated
 
-- [ ] 2.1 `.github/workflows/ci.yml` has a `npm test` step in the `ci` job between `npx astro check` and `npm run build`
-- [ ] 2.2 `context/foundation/test-plan.md` §6.1 no longer contains "TBD"
-- [ ] 2.3 `npm test` still exits 0
-- [ ] 2.4 `npx prettier --check context/foundation/test-plan.md CLAUDE.md README.md` passes
-- [ ] 2.5 CLAUDE.md lists `npm test` and `npm run test:watch` under `## Commands` and has a unit-test bullet under `### Key conventions` that points to test-plan §6.1
+- [x] 2.1 `.github/workflows/ci.yml` has a `npm test` step in the `ci` job between `npx astro check` and `npm run build`
+- [x] 2.2 `context/foundation/test-plan.md` §6.1 no longer contains "TBD"
+- [x] 2.3 `npm test` still exits 0
+- [x] 2.4 `npx prettier --check context/foundation/test-plan.md CLAUDE.md README.md` passes
+- [x] 2.5 CLAUDE.md lists `npm test` and `npm run test:watch` under `## Commands` and has a unit-test bullet under `### Key conventions` that points to test-plan §6.1
 
 #### Manual
 
