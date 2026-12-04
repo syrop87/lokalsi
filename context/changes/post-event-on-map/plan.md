@@ -1,10 +1,10 @@
 # Post an event with a map pin (S-03) Implementation Plan
 
-> **Plan status: incomplete by user decision (2026-12-04).** The user wants unit tests in this change but will scope them separately. A unit-test phase will be added after that scoping; see "Open Questions". Phases 1–5 below are final.
-
 ## Overview
 
 A logged-in user can drop a pin on a map of Warszawa–Włochy and post an event with a title, description, date/time and one or more tags. Every logged-in user sees upcoming events as pins on a full-screen map at `/`. This is roadmap slice S-03 (FR-004, FR-006, FR-014). It is the first real user-data table, and it comes first on the north-star path (S-03 → S-04 → S-05).
+
+This change also carries **test-plan rollout Phase 2** ("Event time and place correctness", `context/foundation/test-plan.md` §3). The aim is to prove that events keep their Warsaw date/time, the "upcoming" cut-off and their location, and that the server rejects bad input (risks #1 and #3). Phases 1–3 are built test-first with `/10x-tdd`. Phases 4–6 go through `/10x-implement`.
 
 ## Current State Analysis
 
@@ -19,7 +19,7 @@ A logged-in user can drop a pin on a map of Warszawa–Włochy and post an event
 - There are two existing islands, both `client:load` (the auth forms). There is no `client:only` yet, no map library, and no `src/components/hooks/` directory.
 - `zod` is **not** a direct dependency. It is only pulled in indirectly in `package-lock.json`, but `CLAUDE.md` requires it for API input validation.
 - `src/types.ts`, a constants module, and a date helper do not exist yet.
-- CI (`.github/workflows/ci.yml`) runs lint, `astro check` and build. It then runs a job that starts a local Supabase (which applies all migrations), and runs `npm run smoke` against the production preview and `npm run rls-check`.
+- **Tests:** Vitest 5 runs unit tests through `npm test`, with co-located `src/**/<module>.test.ts` files, in the CI `ci` job. The convention is in test-plan §6.1 and was landed by `testing-runner-bootstrap`. Modules that import `astro:*` cannot be unit-loaded. `scripts/rls-check.mjs` and `scripts/smoke.mjs` run in the CI `smoke` job against a local Supabase and the production preview (workerd). `smoke.mjs` already signs up and signs in with cookies (`scripts/smoke.mjs:53-89`).
 - F-01 was archived without its hosted `supabase db push` proof (roadmap "Done"), so the hosted database may not have the profiles migration yet.
 
 ## Desired End State
@@ -29,18 +29,24 @@ A logged-in user can drop a pin on a map of Warszawa–Włochy and post an event
 - "Dodaj wydarzenie" works like this:
   1. The user taps the button, then taps the map to place a pin.
   2. A bottom sheet opens with the title, description, date/time and tag chips.
-  3. On submit, the server validates the event and saves it, and the new pin appears without a page reload.
+  3. On submit, the date/time the user typed is interpreted as **Warsaw time, whatever the device's time zone**. The server validates the event and saves it, and the new pin appears without a page reload.
   4. If something is invalid, the user sees a Polish error next to the field, and nothing they typed is lost.
-- Only the author can create a row as themselves. Nobody can update or delete events. Anonymous users get nothing, proven by `rls-check` in CI.
+- Only the author can create a row as themselves. Nobody can update or delete events. Anonymous users get nothing.
+- **Proven automatically:**
+  - Unit tests with calendar-sourced expected values cover the Warsaw time conversion (winter, summer, midnight, both DST change days) and display formatting, the Włochy area check, the tag list's agreement with the migration, and every validation rule.
+  - `rls-check` covers the access rules and the "upcoming" boundary around Warsaw midnight.
+  - `smoke` proves that a posted event reads back with exactly the coordinates, moment and tags sent, and that a bypassed client still gets 400 for bad input.
 - The migration is pushed to hosted Supabase, the Worker is deployed, and the flow works on `https://lokalsi.pborys.workers.dev` from a phone.
 
 ### Key Discoveries:
 
 - RLS pattern to copy: `supabase/migrations/20261120130049_profiles_rls.sql:18-34`. `events` additionally needs an **insert** policy.
 - `scripts/rls-check.mjs:36` has a REST helper hardcoded to `profiles`. It needs to take the table name as a parameter.
+- `scripts/smoke.mjs:53-66` has a `request()` helper with a cookie jar that sends form bodies. Smoke steps for the API need a JSON variant.
 - `src/layouts/Layout.astro:22-36`: config banners render above `<slot/>`, and `html, body` are `height: 100%`. The map page must size itself with flex/`h-full`, not `100vh`.
 - Polish formatting precedent: `Intl.PluralRules("pl")` in `src/components/auth/SignUpForm.tsx:10-20`. The Worker runs in UTC, so all date formatting needs `timeZone: "Europe/Warsaw"`.
 - Area, tags and map parameters are settled in `context/changes/post-event-on-map/research.md` §1–§3.
+- 2026 Polish DST changes (last Sunday of March and of October): **29 Mar 2026 02:00 CET → 03:00 CEST**, and **25 Oct 2026 03:00 CEST → 02:00 CET**. CET = UTC+1, CEST = UTC+2.
 
 ## What We're NOT Doing
 
@@ -53,34 +59,64 @@ A logged-in user can drop a pin on a map of Warszawa–Włochy and post an event
 - PostGIS, clustering, search or filtering on the map.
 - Generated Supabase TypeScript types.
 - A Content-Security-Policy. None exists today. If one is added later, it must allow `img-src https://tile.openstreetmap.org`.
-- Unit tests in phases 1–5. Their scope is pending; see Open Questions.
+- **Testing the SQL "upcoming" boundary with fixed calendar instants, including DST days.** By user decision, the view stays a plain `now()`-based view with no helper function. `rls-check` covers the boundary only relative to the current time (yesterday 23:59 vs today 00:01, Warsaw). DST correctness of the conversion is covered by the unit tests in Phase 2.
+- Unit tests for React components or the `useCreateEvent` hook. The UI phases are verified manually.
+- Asserting the exact wording of Polish error messages (test-plan §7). Tests assert which field has an error, not its text.
 
 ## Implementation Approach
 
-The data rules go in first (phase 1), then the write API (phase 2), then the read-only map (phase 3), then the create flow on top of it (phase 4), and finally go-live (phase 5).
+The data rules go in first (phase 1), then the pure domain logic (phase 2), then the write API (phase 3), then the read-only map (phase 4), then the create flow on top of it (phase 5), and finally go-live (phase 6).
 
+- **Test-first where an outcome can be asserted before the code exists.**
+  - Phase 1 writes its `rls-check` steps before the migration.
+  - Phase 2 writes Vitest tests before each pure module.
+  - Phase 3 writes its smoke steps before the route.
+  - Expected values come from the calendar, the PRD and the research, never from the code under test.
 - **"Upcoming" is defined once, in a database view.** `upcoming_events` uses `security_invoker = true`, so the `events` RLS still applies. Both the page and `rls-check` read from it.
-- **Writes go only through `POST /api/events`.** Requests are validated with a zod schema in `src/lib/`, written as pure functions so the later unit tests can target them directly.
-- **`src/lib/` constants are the single source** for the tag list and the Włochy rectangle. The map, the form and the API all import them. The tag slugs are also repeated in the migration's check constraint, which is the only intentional duplication.
+- **Writes go only through `POST /api/events`.** Requests are validated by `parseCreateEvent`, a pure zod-based function in `src/lib/`.
+- **Warsaw wall-clock time is converted by one pure helper, `warsawLocalToIso`.** The form sends its result, so the device's time zone never matters.
+- **`src/lib/` constants are the single source** for the tag list and the Włochy rectangle. The map, the form and the API all import them. The tag slugs are also repeated in the migration's check constraint; that duplication is guarded by a unit test.
 
 ## Critical Implementation Details
 
 - **Leaflet needs `client:only="react"` and an explicit height.** Leaflet touches `window` on import, so it must not render on the server, and it renders blank if its container has no height. Import `leaflet/dist/leaflet.css` in the map component. Use CSS `L.divIcon` pins, not the default image markers, which break under Vite bundling.
 - **The map's controls can cover the bottom sheet.** Leaflet panes and controls use z-index 400–1000, above shadcn's `z-50` overlays. Wrap the map in its own stacking context (an `isolate` / `relative z-0` wrapper) so the sheet always sits above the map.
-- **The Warsaw day boundary is calculated in SQL, not on the Worker.** The view compares `starts_at` against today's midnight in Warsaw, computed by Postgres. It uses the snippet under Phase 1 §1.
-- **The browser converts the date/time to UTC before sending.** The form's `datetime-local` value is converted with `new Date(value).toISOString()`, which assumes the phone's time zone is Poland (accepted for a Włochy-only app). The server only accepts an ISO datetime with a zone and checks that it's in the future.
+- **The Warsaw day boundary is calculated in SQL, not on the Worker.** The view compares `starts_at` against today's midnight in Warsaw, computed by Postgres (snippet under Phase 1 §2).
+- **`warsawLocalToIso` must not depend on the runtime's time zone.** Derive the Warsaw offset with `Intl.DateTimeFormat(..., { timeZone: "Europe/Warsaw" })`, never from `Date`'s local getters. Its tests must also pass when the process time zone is not Warsaw.
 
 ---
 
-## Phase 1: Events data foundation
+## Phase 1: Events data foundation (test-first)
 
 ### Overview
 
-Create the `events` table with its access rules, the tag check and the `upcoming_events` view. Add the shared constants and types, and prove the rules with `rls-check`.
+Write the `events` checks in `rls-check` first, and confirm they fail because there is no table yet. Then create the `events` table with its access rules, the tag check and the `upcoming_events` view until the checks pass.
 
 ### Changes Required:
 
-#### 1. Migration
+#### 1. RLS check for events (written first)
+
+**File**: `scripts/rls-check.mjs`
+
+**Intent**: Prove the `events` rules and the "upcoming" boundary around Warsaw midnight with the existing zero-dependency script. Write and run these steps before the migration exists, so they fail first.
+
+**Contract**:
+- Generalise the `profiles()` helper into a table-parametrised REST helper. Keep all existing profiles steps unchanged.
+- Add these steps:
+  1. A inserts an event without `author_id` and gets a row with `author_id = A`.
+  2. A inserting with `author_id = B` is denied with `42501`.
+  3. B can read A's event.
+  4. A cannot update or delete their own event or B's; 0 rows are affected.
+  5. An unknown tag, or an empty `tags` array, is rejected with `23514`.
+  6. In `upcoming_events`, with today's Warsaw midnight computed **in the script** via `Intl` (independent of the view's SQL):
+     - an event starting 48 h ago is absent
+     - an event starting at **yesterday 23:59 Warsaw** is absent
+     - an event starting at **today 00:01 Warsaw** is present (this holds whatever the current time is)
+     - an event starting in 7 days is present
+  7. Anonymous users get no rows from `events` or `upcoming_events`, and an anonymous insert is denied.
+- Update the header comment: hosted runs also leave test events, which are removed by cascade when the `rls-check-*` users are deleted.
+
+#### 2. Migration
 
 **File**: `supabase/migrations/<YYYYMMDDHHmmss>_events.sql` (new)
 
@@ -97,7 +133,7 @@ Create the `events` table with its access rules, the tag check and the `upcoming
   - `lng double precision not null`
   - `tags text[] not null`
   - `created_at timestamptz not null default now()`
-- Tag check: `cardinality(tags) >= 1 and tags <@ array[<16 slugs>]::text[]`.
+- Tag check: `cardinality(tags) >= 1 and tags <@ array[<16 slugs>]::text[]`, using the 16 slugs listed in Phase 2 §1.
 - Index on `starts_at`.
 - RLS enabled, with these policies:
   - `events_select_authenticated`: `for select to authenticated using (true)`
@@ -113,11 +149,36 @@ select * from public.events
 where starts_at >= (date_trunc('day', now() at time zone 'Europe/Warsaw') at time zone 'Europe/Warsaw');
 ```
 
-#### 2. Tag list and area constants
+### Success Criteria:
 
-**File**: `src/lib/tags.ts` (new), `src/lib/map-config.ts` (new)
+#### Automated Verification:
 
-**Intent**: The single source of truth for the tag slugs and their Polish labels, and for the Włochy map parameters.
+- Red first: before the migration exists, `npm run rls-check` against local Supabase fails on the new events steps
+- Migration applies on a fresh local Supabase: `npx supabase db reset`
+- RLS check passes against local Supabase: `npm run rls-check`
+- Linting passes: `npm run lint`
+
+#### Manual Verification:
+
+- In local Supabase Studio, `events` shows RLS enabled with exactly 2 policies, and `upcoming_events` exists
+
+**Implementation Note**: After automated verification passes, pause for manual confirmation before Phase 2.
+
+---
+
+## Phase 2: Domain logic (test-first, Vitest)
+
+### Overview
+
+The pure modules shared by the API, the map and the form. For each module, write its co-located Vitest file first, watch it fail, then implement. Expected values come from the calendar, the research and the PRD.
+
+### Changes Required:
+
+#### 1. Tag list
+
+**File**: `src/lib/tags.test.ts` (new, first), `src/lib/tags.ts` (new)
+
+**Intent**: The single source of truth for the tag slugs and their Polish labels, guarded against drifting away from the migration's check list.
 
 **Contract**:
 - `tags.ts` exports:
@@ -145,101 +206,143 @@ where starts_at >= (date_trunc('day', now() at time zone 'Europe/Warsaw') at tim
 | `frisbee` | frisbee |
 | `inne` | inne |
 
-  These must match the migration's check array exactly.
+- Tests:
+  - There are 16 unique slugs.
+  - `HOBBY_TAG_SLUGS` has 15 entries and excludes `inne`.
+  - **The migration agrees:** the test reads `supabase/migrations/*_events.sql` with `node:fs`, extracts the check-constraint array, and asserts it is the same set as `EVENT_TAGS` slugs.
+
+#### 2. Area constants
+
+**File**: `src/lib/map-config.test.ts` (new, first), `src/lib/map-config.ts` (new)
+
+**Intent**: The Włochy map parameters and the area check used by the API.
+
+**Contract**:
 - `map-config.ts` exports:
   - `MAP_CENTER = [52.19, 20.93]`
   - `MAP_ZOOM = 12`
   - `MAP_MIN_ZOOM = 11`
   - `AREA_BOUNDS = { south: 52.12, west: 20.85, north: 52.235, east: 21.02 }`
-  - `isInsideArea(lat, lng)`
+  - `isInsideArea(lat, lng)`, with inclusive bounds
   - `TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"`
   - `TILE_ATTRIBUTION` with "© OpenStreetMap contributors", linked to the OSM copyright page
+- Tests for `isInsideArea`, using the research §1 values:
+  - inside: `MAP_CENTER`
+  - outside: Kraków `(50.06, 19.94)`
+  - just outside each edge: south `(52.119, 20.93)` and east `(52.19, 21.021)`
+  - on the corner `(52.12, 20.85)`: inside
+  - **swapped coordinates** `(20.93, 52.19)`: outside, which catches a lat/lng mix-up
 
-#### 3. Shared types
+#### 3. Date helpers
 
-**File**: `src/types.ts` (new)
+**File**: `src/lib/dates.test.ts` (new, first), `src/lib/dates.ts` (new)
 
-**Intent**: Entity and DTO types, per `CLAUDE.md`.
-
-**Contract**:
-- `TagSlug`, derived from `EVENT_TAGS`
-- `EventDTO { id, authorId, title, description, startsAt (ISO string), lat, lng, tags: TagSlug[] }`
-- `CreateEventCommand { title, description, startsAt, lat, lng, tags }`
-
-#### 4. RLS check for events
-
-**File**: `scripts/rls-check.mjs`
-
-**Intent**: Prove the `events` rules and the "upcoming" boundary in CI with the existing zero-dependency script.
+**Intent**: Convert the Warsaw wall-clock time the user typed into an exact moment, and format moments for display. Both must be correct on a UTC Worker and in any browser time zone. This is the core protection for risk #1.
 
 **Contract**:
-- Generalise the `profiles()` helper into a table-parametrised REST helper. Keep all existing profiles steps unchanged.
-- Add these steps:
-  1. A inserts an event without `author_id` and gets a row with `author_id = A`.
-  2. A inserting with `author_id = B` is denied with `42501`.
-  3. B can read A's event.
-  4. A cannot update or delete their own event or B's; 0 rows are affected.
-  5. An unknown tag, or an empty `tags` array, is rejected with `23514`.
-  6. In `upcoming_events`:
-     - an event starting 48 h ago is absent
-     - an event starting 60 s ago is present (same Warsaw day, except in the first minute after midnight)
-     - a future event is present
-  7. Anonymous users get no rows from `events` or `upcoming_events`, and an anonymous insert is denied.
-- Update the header comment: hosted runs also leave test events, which are removed by cascade when the `rls-check-*` users are deleted.
+- `warsawLocalToIso(value: string): string | null`
+  - takes a `datetime-local` value `YYYY-MM-DDTHH:mm`, reads it as Europe/Warsaw, and returns a UTC ISO string
+  - returns `null` for malformed input
+  - a non-existent time (spring gap) is moved forward by the gap
+  - an ambiguous time (autumn overlap) takes the first occurrence, i.e. CEST; this matches the Temporal `"compatible"` disambiguation
+- `formatEventDate(iso: string): string`
+  - uses `Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", ... })` and returns e.g. "śr., 10 gru 2026, 18:00"
+- `warsawLocalToIso` tests. Expected values are hand-derived from CET = UTC+1, CEST = UTC+2 and the 2026 DST dates in Key Discoveries:
+
+| Input (Warsaw) | Expected UTC | Why |
+| --- | --- | --- |
+| `2026-12-10T18:00` | `2026-12-10T17:00:00.000Z` | winter, CET |
+| `2026-07-10T18:00` | `2026-07-10T16:00:00.000Z` | summer, CEST |
+| `2027-01-01T00:30` | `2026-12-31T23:30:00.000Z` | the UTC date is the previous day and year |
+| `2026-03-29T01:59` | `2026-03-29T00:59:00.000Z` | last CET minute before the spring change |
+| `2026-03-29T02:30` | `2026-03-29T01:30:00.000Z` | does not exist; moved forward to 03:30 CEST |
+| `2026-03-29T03:00` | `2026-03-29T01:00:00.000Z` | first CEST minute |
+| `2026-10-25T02:30` | `2026-10-25T00:30:00.000Z` | happens twice; the first (CEST) wins |
+| `2026-10-25T03:00` | `2026-10-25T02:00:00.000Z` | after the autumn change, CET |
+| `"2026-13-01T10:00"`, `""`, `"jutro"` | `null` | malformed |
+
+  - One test asserts the same results when the process time zone is not Warsaw, e.g. `process.env.TZ = "America/New_York"`. This proves the device's zone is ignored.
+- `formatEventDate` tests assert the Warsaw wall-clock day and `HH:mm` in the output:
+  - `2026-12-10T17:00:00Z` contains "10" and "18:00"
+  - `2026-03-29T01:30:00Z` contains "29" and "03:30"
+  - `2026-12-31T23:30:00Z` contains "1", "2027" and "00:30" (the next day in Warsaw)
+  - One example may match the full string.
+
+#### 4. Validation schema and types
+
+**File**: `package.json`, `src/types.ts` (new), `src/lib/event-schema.test.ts` (new, first), `src/lib/event-schema.ts` (new)
+
+**Intent**: Pure, deterministic validation for the API, plus the shared entity and DTO types. Make zod a direct dependency, as `CLAUDE.md` requires.
+
+**Contract**:
+- `zod` ^4 in `dependencies`.
+- `src/types.ts`:
+  - `TagSlug`, derived from `EVENT_TAGS`
+  - `EventDTO { id, authorId, title, description, startsAt (ISO string), lat, lng, tags: TagSlug[] }`
+  - `CreateEventCommand { title, description, startsAt, lat, lng, tags }`
+- `createEventSchema` (zod), and `parseCreateEvent(input: unknown, now: Date)` returning `{ ok: true, command } | { ok: false, errors: Partial<Record<"title" | "description" | "startsAt" | "location" | "tags", string>> }`, with Polish messages:
+
+| Field (error key) | Rule | Polish message |
+| --- | --- | --- |
+| `title` | trimmed, 1–80 chars | "Podaj tytuł (maks. 80 znaków)." |
+| `description` | trimmed, 1–1000 chars | (per field) |
+| `startsAt` | ISO datetime with offset, strictly after `now` | "Data musi być w przyszłości." |
+| `location` (from `lat`, `lng`) | finite numbers, and `isInsideArea(lat, lng)` | "Wybierz miejsce we Włochach." |
+| `tags` | ≥1, unique, each a known slug | "Wybierz co najmniej jeden tag." |
+
+- Tests use a fixed `now = 2026-12-04T12:00:00Z`. They assert which error keys are present, not the message text:
+  - A valid input returns `ok` with a trimmed title and description, and `startsAt`, `lat`, `lng` and `tags` unchanged.
+  - Title of 80 characters is ok; title of 81 characters, or whitespace only, gives `title`.
+  - Description empty or 1001 characters gives `description`.
+  - `startsAt` equal to `now` gives `startsAt`; `now` + 1 s is ok; a string without an offset (`"2026-12-10T18:00"`) gives `startsAt`.
+  - Kraków coordinates, `NaN`, or a string give `location`.
+  - `[]`, `["bieganie", "bieganie"]` or `["curling"]` give `tags`.
+  - A non-object input (`null`, `"x"`) returns `ok: false` and does not throw.
 
 ### Success Criteria:
 
 #### Automated Verification:
 
-- Migration applies on a fresh local Supabase: `npx supabase db reset`
-- RLS check passes against local Supabase: `npm run rls-check`
+- Red first: each new `*.test.ts` fails before its module is implemented
+- Unit tests pass: `npm test`
 - Type checking passes: `npx astro check`
 - Linting passes: `npm run lint`
+- Deliberate break: changing the Warsaw offset logic in `warsawLocalToIso` (e.g. hardcoding +1 h) makes `npm test` fail, and so does removing the `isInsideArea` check from `parseCreateEvent`
 
 #### Manual Verification:
 
-- In local Supabase Studio, `events` shows RLS enabled with exactly 2 policies, and `upcoming_events` exists.
-- The tag slugs in the migration and in `src/lib/tags.ts` are the same 16 values.
+- Reviewer confirms that every expected value in `dates.test.ts` traces to the calendar table above, not to output from the code
 
-**Implementation Note**: After automated verification passes, pause for manual confirmation before Phase 2.
+**Implementation Note**: After automated verification passes, pause for manual confirmation before Phase 3.
 
 ---
 
-## Phase 2: Create-event API
+## Phase 3: Create-event API (test-first)
 
 ### Overview
 
-`POST /api/events` validates the input and inserts the event as the logged-in user.
+Write the signed-in smoke steps first, confirm they fail, then build `POST /api/events` and the events service. Finish by recording the time-and-validation test pattern in the test plan.
 
 ### Changes Required:
 
-#### 1. Dependency
+#### 1. Smoke steps (written first)
 
-**File**: `package.json`
+**File**: `scripts/smoke.mjs`
 
-**Intent**: Make zod a direct dependency, as `CLAUDE.md` requires.
+**Intent**: Prove, against the real Worker preview, that the server stores exactly what was sent and rejects bad input even when the client is bypassed. This covers risk #3.
 
-**Contract**: `zod` ^4 in `dependencies`.
+**Contract**:
+- Add a JSON variant of the `request()` helper that reuses the existing cookie jar.
+- After the "signin accepts correct password" step, add:
+  1. A valid `POST /api/events` returns `201`. The body's `lat`, `lng` and `tags` equal what was sent, `Date.parse(body.startsAt)` equals the sent instant, and `authorId` is set. Send `lat: 52.19`, `lng: 20.93`, `tags: ["bieganie", "joga"]` and `startsAt` = now + 7 days with an offset.
+  2. Kraków coordinates return `400` with `errors.location`.
+  3. A `startsAt` 1 hour in the past returns `400` with `errors.startsAt`.
+  4. `tags: []` returns `400` with `errors.tags`.
+  5. A malformed JSON body returns `400`.
+- After signout, an anonymous `POST /api/events` returns `401`.
+- Use literal values. The script stays zero-dependency and does not import TS.
 
-#### 2. Validation schema
-
-**File**: `src/lib/event-schema.ts` (new)
-
-**Intent**: Pure, side-effect-free validation shared by the API. Later unit tests target this module.
-
-**Contract**: `createEventSchema` (zod) checks the following and returns Polish messages per field:
-
-| Field | Rule | Polish message |
-| --- | --- | --- |
-| `title` | trimmed, 1–80 chars | "Podaj tytuł (maks. 80 znaków)." |
-| `description` | trimmed, 1–1000 chars | (per field) |
-| `startsAt` | ISO datetime with offset, after now | "Data musi być w przyszłości." |
-| `lat`, `lng` | numbers, and `isInsideArea(lat, lng)` | "Wybierz miejsce we Włochach." |
-| `tags` | ≥1, unique, each a known slug | "Wybierz co najmniej jeden tag." |
-
-It also exports `parseCreateEvent(input, now)`, which returns `{ ok: true, command } | { ok: false, errors: Record<field, string> }`. The `now` parameter keeps it deterministic.
-
-#### 3. Events service
+#### 2. Events service
 
 **File**: `src/lib/services/events.ts` (new)
 
@@ -247,57 +350,67 @@ It also exports `parseCreateEvent(input, now)`, which returns `{ ok: true, comma
 
 **Contract**:
 - `listUpcomingEvents(supabase): Promise<EventDTO[]>` reads `upcoming_events`, ordered by `starts_at`.
-- `createEvent(supabase, command): Promise<EventDTO>` inserts without `author_id` (the DB default fills it), then `.select().single()`.
+- `createEvent(supabase, command): Promise<EventDTO>` inserts without `author_id` (the DB default fills it), then `.select().single()`. It maps `starts_at` back to an ISO string.
 
-#### 4. API route
+#### 3. API route
 
 **File**: `src/pages/api/events.ts` (new)
 
 **Intent**: The authenticated JSON endpoint for creating an event.
 
 **Contract**:
-- `export const prerender = false`, with a `POST` handler. It reads JSON, runs `parseCreateEvent`, then calls `createEvent` through `createClient(...)`.
+- `export const prerender = false`, with a `POST` handler. It reads JSON, runs `parseCreateEvent(body, new Date())`, then calls `createEvent` through `createClient(...)`.
 - Responses:
 
 | Status | Body | When |
 | --- | --- | --- |
 | `201` | `EventDTO` | created |
-| `400` | `{ errors }` | invalid JSON or validation errors |
+| `400` | `{ errors }` | invalid JSON (`errors.body`) or validation errors |
 | `503` | `{ message: SUPABASE_NOT_CONFIGURED_MESSAGE }` | the Supabase client is `null` |
 | `500` | `{ message: "Nie udało się zapisać wydarzenia. Spróbuj ponownie." }` | DB error |
 | `401` | | anonymous; already handled by the middleware |
 
-#### 5. Smoke test
+#### 4. Test-plan cookbook
 
-**File**: `scripts/smoke.mjs`
+**File**: `context/foundation/test-plan.md`
 
-**Intent**: Guard that the new endpoint stays behind the login wall.
+**Intent**: Record the patterns this change shipped so later slices reuse them.
 
-**Contract**: A new step checks that an anonymous `POST /api/events` returns 401.
+**Contract**:
+- §6.2 "Adding a date/time or validation test" replaces its TBD with:
+  - Warsaw wall-clock conversion tests use a hand-derived table (CET/CEST and the DST dates), plus one run with a non-Warsaw process time zone.
+  - The validator takes an explicit `now` and tests assert error keys, not wording.
+  - Server-side rejection and read-back are smoke steps against the preview.
+  - The "upcoming" boundary is an `rls-check` step at yesterday 23:59 vs today 00:01, Warsaw.
+  - Examples: `src/lib/dates.test.ts`, `src/lib/event-schema.test.ts`, `scripts/smoke.mjs`.
+- §6.6: one dated note for rollout Phase 2.
+- `Last updated` is bumped.
 
 ### Success Criteria:
 
 #### Automated Verification:
 
+- Red first: before the route exists, `npm run smoke:local` fails on the new events steps
 - Build passes: `npm run build`
+- Smoke test passes against local preview: `npm run smoke:local`
+- Unit tests still pass: `npm test`
 - Type checking passes: `npx astro check`
 - Linting passes: `npm run lint`
-- Smoke test passes against local preview: `npm run smoke:local`
+- Test-plan §6.2 no longer contains "TBD"
 
 #### Manual Verification:
 
-- Signed in locally, a valid POST from the browser console returns 201, and the row appears in Studio with your `author_id`.
-- A POST with a past date, coordinates in Kraków or no tags returns 400 with a Polish message for that field.
+- Signed in locally, the event created by the smoke run appears in Studio with the smoke user's `author_id` and the sent coordinates
 
-**Implementation Note**: After automated verification passes, pause for manual confirmation before Phase 3.
+**Implementation Note**: After automated verification passes, pause for manual confirmation before Phase 4.
 
 ---
 
-## Phase 3: Map view
+## Phase 4: Map view
 
 ### Overview
 
-Replace the placeholder at `/` with a full-height Leaflet map that shows upcoming events as pins with a popup.
+Replace the placeholder at `/` with a full-height Leaflet map that shows upcoming events as pins with a popup. Not test-first: the outcome is visual and verified by hand.
 
 ### Changes Required:
 
@@ -309,27 +422,19 @@ Replace the placeholder at `/` with a full-height Leaflet map that shows upcomin
 
 **Contract**: `leaflet` `1.9.4`, `react-leaflet` `5.0.0`, and `@types/leaflet` (dev), all pinned exactly with no caret.
 
-#### 2. Date helper
-
-**File**: `src/lib/dates.ts` (new)
-
-**Intent**: Polish date/time display that is correct on a UTC Worker and in the browser.
-
-**Contract**: `formatEventDate(iso)` uses `Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", ... })` and returns e.g. "śr., 10 gru 2026, 18:00".
-
-#### 3. Map island
+#### 2. Map island
 
 **File**: `src/components/map/EventMap.tsx` (new), `src/components/map/eventPin.ts` (new)
 
 **Intent**: The interactive map with OSM tiles, Włochy limits and event pins with popups.
 
 **Contract**:
-- `EventMap` takes `{ initialEvents: EventDTO[] }` and keeps events in state, so Phase 4 can append to them.
+- `EventMap` takes `{ initialEvents: EventDTO[] }` and keeps events in state, so Phase 5 can append to them.
 - It uses the `map-config` constants (centre, zoom, minZoom, `maxBounds` from `AREA_BOUNDS`, tile URL and attribution).
 - Each event renders a `Marker` with the `divIcon` from `eventPin.ts`. Its `Popup` shows the title, `formatEventDate(startsAt)` and the tag labels.
 - It imports the Leaflet CSS and sits inside an isolated stacking context.
 
-#### 4. Home page
+#### 3. Home page
 
 **File**: `src/pages/index.astro`
 
@@ -348,24 +453,25 @@ Replace the placeholder at `/` with a full-height Leaflet map that shows upcomin
 - Build passes: `npm run build`
 - Type checking passes: `npx astro check`
 - Linting passes: `npm run lint`
+- Unit tests still pass: `npm test`
 - Smoke test still passes: `npm run smoke:local`
 
 #### Manual Verification:
 
-- On a phone-sized viewport, the map fills the screen under the header, the user cannot pan or zoom far outside Włochy, and the OSM attribution is visible.
-- Events inserted in Phase 2 show as pins. Tapping one opens a popup with the title, Polish date and Polish tag labels.
-- An event dated earlier today still shows. One dated yesterday doesn't.
-- Wyloguj still signs out.
+- On a phone-sized viewport, the map fills the screen under the header, the user cannot pan or zoom far outside Włochy, and the OSM attribution is visible
+- Events created by the Phase 3 smoke run show as pins; tapping one opens a popup with the title, Polish date and Polish tag labels
+- An event dated earlier today still shows; one dated yesterday doesn't
+- Wyloguj still signs out
 
-**Implementation Note**: After automated verification passes, pause for manual confirmation before Phase 4.
+**Implementation Note**: After automated verification passes, pause for manual confirmation before Phase 5.
 
 ---
 
-## Phase 4: Create flow
+## Phase 5: Create flow
 
 ### Overview
 
-"Dodaj wydarzenie", then tap to place a pin, then fill a form in a bottom sheet. The new pin appears straight away.
+"Dodaj wydarzenie", then tap to place a pin, then fill a form in a bottom sheet. The new pin appears straight away. Not test-first: the outcome is UI behaviour verified on a phone. The logic it relies on was tested in Phases 2–3.
 
 ### Changes Required:
 
@@ -385,7 +491,7 @@ Replace the placeholder at `/` with a full-height Leaflet map that shows upcomin
 
 **Contract**:
 - State machine: `idle → placing → editing → submitting → idle`, with `draftPosition`, `fieldErrors` and `formError`.
-- `submit(form)` POSTs to `/api/events`:
+- `submit(form)` converts the `datetime-local` value with `warsawLocalToIso`; a `null` result sets `fieldErrors.startsAt` without calling the API. It then POSTs to `/api/events`:
   - on 201, it returns the `EventDTO`
   - on 400, it maps `errors` to `fieldErrors`
   - on any other status, it sets a Polish `formError`
@@ -406,7 +512,7 @@ Replace the placeholder at `/` with a full-height Leaflet map that shows upcomin
   - Data i godzina (`datetime-local`)
   - tag chips (toggle buttons with `aria-pressed`) from `EVENT_TAGS`
   - Zapisz / Anuluj
-- Field errors appear under the fields.
+- Field errors appear under the fields; `location` errors appear above the form.
 - On success: the sheet closes, the event is appended to the map's state, and its popup opens.
 
 ### Success Criteria:
@@ -416,20 +522,22 @@ Replace the placeholder at `/` with a full-height Leaflet map that shows upcomin
 - Build passes: `npm run build`
 - Type checking passes: `npx astro check`
 - Linting passes: `npm run lint`
+- Unit tests still pass: `npm test`
 - Smoke test still passes: `npm run smoke:local`
 
 #### Manual Verification:
 
-- On a real phone (Chrome Android or Safari iOS) against local dev, the user can place a pin, fill the form with the keyboard open, save, and see the new pin with its popup, all without a reload.
-- Submitting with no tags, an empty title or a past date shows the Polish field error and keeps the typed values.
-- The bottom sheet always renders above the map's zoom controls and attribution.
-- A second user, in another browser, sees the new event after a refresh.
+- On a real phone (Chrome Android or Safari iOS) against local dev, the user can place a pin, fill the form with the keyboard open, save, and see the new pin with its popup, all without a reload
+- Submitting with no tags, an empty title or a past date shows the Polish field error and keeps the typed values
+- The bottom sheet always renders above the map's zoom controls and attribution
+- With the computer's time zone set to a non-Polish zone (e.g. London), an event entered for 18:00 shows 18:00 in its popup
+- A second user, in another browser, sees the new event after a refresh
 
-**Implementation Note**: After automated verification passes, pause for manual confirmation before Phase 5.
+**Implementation Note**: After automated verification passes, pause for manual confirmation before Phase 6.
 
 ---
 
-## Phase 5: Go live
+## Phase 6: Go live
 
 ### Overview
 
@@ -460,126 +568,142 @@ Put the change into production: the hosted database first, then the Worker.
 
 #### Manual Verification:
 
-- `supabase migration list --linked` shows both migrations applied on hosted.
-- On `https://lokalsi.pborys.workers.dev`, from a phone, a signed-in user can post an event in Włochy and see it as a pin with a popup.
-- A second account sees that event on the live site.
+- `supabase migration list --linked` shows both migrations applied on hosted
+- On `https://lokalsi.pborys.workers.dev`, from a phone, a signed-in user can post an event in Włochy and see it as a pin with a popup
+- A second account sees that event on the live site
 
 ---
 
 ## Testing Strategy
 
-### Unit Tests:
+### Unit Tests (Vitest, Phase 2):
 
-- **Open (user to scope).** The likely targets are designed to be pure and testable:
-  - `parseCreateEvent(input, now)` in `src/lib/event-schema.ts`
-  - `isInsideArea` in `src/lib/map-config.ts`
-  - `formatEventDate` in `src/lib/dates.ts`
-  - the tag list's agreement with the migration
-
-  The runner, file layout and CI step are still to be decided.
+- `warsawLocalToIso`: a calendar-derived table covering winter, summer, a year boundary, the spring gap, the autumn overlap and malformed input, plus a non-Warsaw process time zone.
+- `formatEventDate`: Warsaw day and time for winter, the DST day and a UTC/Warsaw date split.
+- `isInsideArea`: inside, outside, each edge, a corner and swapped coordinates.
+- `parseCreateEvent`: each field's boundary (title 80/81, `startsAt` = now vs now + 1 s, no offset, area, empty/duplicate/unknown tags, non-object input). Assert error keys only.
+- `EVENT_TAGS` vs the migration's check array.
 
 ### Integration Tests:
 
-- `scripts/rls-check.mjs` checks the `events` RLS, the tag check and the "upcoming" view boundary, against local Supabase in CI.
-- `scripts/smoke.mjs` checks that anonymous requests to `POST /api/events` get 401.
+- `scripts/rls-check.mjs` (Phase 1): `events` RLS for two users plus anonymous, the tag check, and the "upcoming" boundary at yesterday 23:59 vs today 00:01 Warsaw, 48 h ago and +7 days. Runs against local Supabase in CI.
+- `scripts/smoke.mjs` (Phase 3): signed-in POST read-back (coordinates, instant, tags), 400 per field for a bypassed client, 401 for anonymous. Runs against the production preview (workerd) in CI.
 
 ### Manual Testing Steps:
 
 1. Phone viewport: the map fills the screen, the pan limits hold, and the attribution is visible.
 2. Create an event with two tags. The pin appears, and the popup shows Polish labels and the date.
 3. Invalid submissions (no tags, past date, empty title) show field errors and keep the input.
-4. A second account sees the event. Yesterday's events are hidden; today's earlier events still show.
-5. Repeat steps 2 and 4 on the live Worker after Phase 5.
+4. With a non-Polish computer time zone, an 18:00 event still shows 18:00.
+5. A second account sees the event. Yesterday's events are hidden; today's earlier events still show.
+6. Repeat steps 2 and 5 on the live Worker after Phase 6.
 
 ## Performance Considerations
 
-There are about 100 events in one district, so all upcoming events are loaded in a single server query with an index on `starts_at`. No clustering or pagination is needed. Leaflet is about 40 KB and loads only on `/`, as a `client:only` island.
+There are about 100 events in one district, so all upcoming events are loaded in a single server query with an index on `starts_at`. No clustering or pagination is needed. Leaflet is about 40 KB and loads only on `/`, as a `client:only` island. The unit suite stays in the sub-second range.
 
 ## Migration Notes
 
-This change adds a table and a view, with no data migration. Rollback is the manual SQL in the migration header. On hosted, `db push` may also apply F-01's pending profiles migration, so check `migration list` first.
-
-## Open Questions
-
-- **Unit-test scope** (owner: user). The runner, which modules to cover, and where tests run in CI. When it's decided, add a phase (and Progress rows) to this plan via `/10x-plan post-event-on-map`. Until then, this plan stays marked incomplete.
+This change adds a table and a view, with no data migration. Rollback is the manual SQL in the migration header. On hosted, `db push` may also apply F-01's pending profiles migration, so check `migration list` first. Smoke runs against local dev leave test events owned by `smoke-*` users in the local database; that is harmless, and `npx supabase db reset` clears them.
 
 ## References
 
 - Research: `context/changes/post-event-on-map/research.md`
+- Test plan: `context/foundation/test-plan.md` §2 (risks #1, #3 and Risk Response Guidance), §3 rollout Phase 2, §6.1, §7
 - Roadmap: `context/foundation/roadmap.md` (S-03)
 - RLS pattern: `supabase/migrations/20261120130049_profiles_rls.sql:18-34`
 - API pattern: `src/pages/api/auth/signin.ts:1-26`
 - RLS check harness: `scripts/rls-check.mjs:36-50,121-131`
+- Smoke harness: `scripts/smoke.mjs:53-109`
+- Unit-test example: `src/lib/auth-form.test.ts`
 - PRD: `context/foundation/prd.md` FR-004, FR-006, FR-014, `:142-143`, `:156`
 
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
 
-### Phase 1: Events data foundation
+### Phase 1: Events data foundation (test-first)
 
 #### Automated
 
-- [ ] 1.1 Migration applies on a fresh local Supabase: `npx supabase db reset`
-- [ ] 1.2 RLS check passes against local Supabase: `npm run rls-check`
-- [ ] 1.3 Type checking passes: `npx astro check`
+- [ ] 1.1 Red first: before the migration exists, `npm run rls-check` against local Supabase fails on the new events steps
+- [ ] 1.2 Migration applies on a fresh local Supabase: `npx supabase db reset`
+- [ ] 1.3 RLS check passes against local Supabase: `npm run rls-check`
 - [ ] 1.4 Linting passes: `npm run lint`
 
 #### Manual
 
 - [ ] 1.5 In local Supabase Studio, `events` shows RLS enabled with exactly 2 policies, and `upcoming_events` exists
-- [ ] 1.6 The tag slugs in the migration and in `src/lib/tags.ts` are the same 16 values
 
-### Phase 2: Create-event API
-
-#### Automated
-
-- [ ] 2.1 Build passes: `npm run build`
-- [ ] 2.2 Type checking passes: `npx astro check`
-- [ ] 2.3 Linting passes: `npm run lint`
-- [ ] 2.4 Smoke test passes against local preview: `npm run smoke:local`
-
-#### Manual
-
-- [ ] 2.5 Signed in locally, a valid POST from the browser console returns 201, and the row appears in Studio with your `author_id`
-- [ ] 2.6 A POST with a past date, coordinates in Kraków or no tags returns 400 with a Polish message for that field
-
-### Phase 3: Map view
+### Phase 2: Domain logic (test-first, Vitest)
 
 #### Automated
 
-- [ ] 3.1 Build passes: `npm run build`
-- [ ] 3.2 Type checking passes: `npx astro check`
-- [ ] 3.3 Linting passes: `npm run lint`
-- [ ] 3.4 Smoke test still passes: `npm run smoke:local`
+- [ ] 2.1 Red first: each new `*.test.ts` fails before its module is implemented
+- [ ] 2.2 Unit tests pass: `npm test`
+- [ ] 2.3 Type checking passes: `npx astro check`
+- [ ] 2.4 Linting passes: `npm run lint`
+- [ ] 2.5 Deliberate break: changing the Warsaw offset logic in `warsawLocalToIso` (e.g. hardcoding +1 h) makes `npm test` fail, and so does removing the `isInsideArea` check from `parseCreateEvent`
 
 #### Manual
 
-- [ ] 3.5 On a phone-sized viewport, the map fills the screen under the header, the user cannot pan or zoom far outside Włochy, and the OSM attribution is visible
-- [ ] 3.6 Events inserted in Phase 2 show as pins; tapping one opens a popup with the title, Polish date and Polish tag labels
-- [ ] 3.7 An event dated earlier today still shows; one dated yesterday doesn't
-- [ ] 3.8 Wyloguj still signs out
+- [ ] 2.6 Reviewer confirms that every expected value in `dates.test.ts` traces to the calendar table above, not to output from the code
 
-### Phase 4: Create flow
+### Phase 3: Create-event API (test-first)
+
+#### Automated
+
+- [ ] 3.1 Red first: before the route exists, `npm run smoke:local` fails on the new events steps
+- [ ] 3.2 Build passes: `npm run build`
+- [ ] 3.3 Smoke test passes against local preview: `npm run smoke:local`
+- [ ] 3.4 Unit tests still pass: `npm test`
+- [ ] 3.5 Type checking passes: `npx astro check`
+- [ ] 3.6 Linting passes: `npm run lint`
+- [ ] 3.7 Test-plan §6.2 no longer contains "TBD"
+
+#### Manual
+
+- [ ] 3.8 Signed in locally, the event created by the smoke run appears in Studio with the smoke user's `author_id` and the sent coordinates
+
+### Phase 4: Map view
 
 #### Automated
 
 - [ ] 4.1 Build passes: `npm run build`
 - [ ] 4.2 Type checking passes: `npx astro check`
 - [ ] 4.3 Linting passes: `npm run lint`
-- [ ] 4.4 Smoke test still passes: `npm run smoke:local`
+- [ ] 4.4 Unit tests still pass: `npm test`
+- [ ] 4.5 Smoke test still passes: `npm run smoke:local`
 
 #### Manual
 
-- [ ] 4.5 On a real phone against local dev, the user can place a pin, fill the form with the keyboard open, save, and see the new pin with its popup without a reload
-- [ ] 4.6 Submitting with no tags, an empty title or a past date shows the Polish field error and keeps the typed values
-- [ ] 4.7 The bottom sheet always renders above the map's zoom controls and attribution
-- [ ] 4.8 A second user, in another browser, sees the new event after a refresh
+- [ ] 4.6 On a phone-sized viewport, the map fills the screen under the header, the user cannot pan or zoom far outside Włochy, and the OSM attribution is visible
+- [ ] 4.7 Events created by the Phase 3 smoke run show as pins; tapping one opens a popup with the title, Polish date and Polish tag labels
+- [ ] 4.8 An event dated earlier today still shows; one dated yesterday doesn't
+- [ ] 4.9 Wyloguj still signs out
 
-### Phase 5: Go live
+### Phase 5: Create flow
+
+#### Automated
+
+- [ ] 5.1 Build passes: `npm run build`
+- [ ] 5.2 Type checking passes: `npx astro check`
+- [ ] 5.3 Linting passes: `npm run lint`
+- [ ] 5.4 Unit tests still pass: `npm test`
+- [ ] 5.5 Smoke test still passes: `npm run smoke:local`
 
 #### Manual
 
-- [ ] 5.1 `supabase migration list --linked` shows both migrations applied on hosted
-- [ ] 5.2 On the live Worker, from a phone, a signed-in user can post an event in Włochy and see it as a pin with a popup
-- [ ] 5.3 A second account sees that event on the live site
+- [ ] 5.6 On a real phone (Chrome Android or Safari iOS) against local dev, the user can place a pin, fill the form with the keyboard open, save, and see the new pin with its popup, all without a reload
+- [ ] 5.7 Submitting with no tags, an empty title or a past date shows the Polish field error and keeps the typed values
+- [ ] 5.8 The bottom sheet always renders above the map's zoom controls and attribution
+- [ ] 5.9 With the computer's time zone set to a non-Polish zone (e.g. London), an event entered for 18:00 shows 18:00 in its popup
+- [ ] 5.10 A second user, in another browser, sees the new event after a refresh
+
+### Phase 6: Go live
+
+#### Manual
+
+- [ ] 6.1 `supabase migration list --linked` shows both migrations applied on hosted
+- [ ] 6.2 On `https://lokalsi.pborys.workers.dev`, from a phone, a signed-in user can post an event in Włochy and see it as a pin with a popup
+- [ ] 6.3 A second account sees that event on the live site

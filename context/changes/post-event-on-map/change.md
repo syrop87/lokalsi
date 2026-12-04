@@ -1,7 +1,7 @@
 ---
 change_id: post-event-on-map
 title: Post an event with a map pin and see it on the neighbourhood map
-status: preparing
+status: planned
 created: 2026-12-04
 updated: 2026-12-04
 archived_at: null
