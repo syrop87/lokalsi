@@ -686,24 +686,24 @@ This change adds a table and a view, with no data migration. Rollback is the man
 
 #### Automated
 
-- [x] 5.1 Build passes: `npm run build`
-- [x] 5.2 Type checking passes: `npx astro check`
-- [x] 5.3 Linting passes: `npm run lint`
-- [x] 5.4 Unit tests still pass: `npm test`
-- [x] 5.5 Smoke test still passes: `npm run smoke:local`
+- [x] 5.1 Build passes: `npm run build` — 6a253c8
+- [x] 5.2 Type checking passes: `npx astro check` — 6a253c8
+- [x] 5.3 Linting passes: `npm run lint` — 6a253c8
+- [x] 5.4 Unit tests still pass: `npm test` — 6a253c8
+- [x] 5.5 Smoke test still passes: `npm run smoke:local` — 6a253c8
 
 #### Manual
 
-- [x] 5.6 On a real phone (Chrome Android or Safari iOS) against local dev, the user can place a pin, fill the form with the keyboard open, save, and see the new pin with its popup, all without a reload
-- [x] 5.7 Submitting with no tags, an empty title or a past date shows the Polish field error and keeps the typed values
-- [x] 5.8 The bottom sheet always renders above the map's zoom controls and attribution
-- [x] 5.9 With the computer's time zone set to a non-Polish zone (e.g. London), an event entered for 18:00 shows 18:00 in its popup
-- [x] 5.10 A second user, in another browser, sees the new event after a refresh
+- [x] 5.6 On a real phone (Chrome Android or Safari iOS) against local dev, the user can place a pin, fill the form with the keyboard open, save, and see the new pin with its popup, all without a reload — 6a253c8
+- [x] 5.7 Submitting with no tags, an empty title or a past date shows the Polish field error and keeps the typed values — 6a253c8
+- [x] 5.8 The bottom sheet always renders above the map's zoom controls and attribution — 6a253c8
+- [x] 5.9 With the computer's time zone set to a non-Polish zone (e.g. London), an event entered for 18:00 shows 18:00 in its popup — 6a253c8
+- [x] 5.10 A second user, in another browser, sees the new event after a refresh — 6a253c8
 
 ### Phase 6: Go live
 
 #### Manual
 
-- [ ] 6.1 `supabase migration list --linked` shows both migrations applied on hosted
-- [ ] 6.2 On `https://lokalsi.pborys.workers.dev`, from a phone, a signed-in user can post an event in Włochy and see it as a pin with a popup
-- [ ] 6.3 A second account sees that event on the live site
+- [x] 6.1 `supabase migration list --linked` shows both migrations applied on hosted
+- [x] 6.2 On `https://lokalsi.pborys.workers.dev`, from a phone, a signed-in user can post an event in Włochy and see it as a pin with a popup
+- [x] 6.3 A second account sees that event on the live site
