@@ -511,8 +511,8 @@ The name gate adds one primary-key `profiles` lookup per signed-in, non-public r
 - [x] 5.1 `supabase db push` applies `20261211140000_event_authors.sql` on hosted without errors — 9bdf56d
 - [x] 5.2 Hosted SQL check: no `auth.users` row lacks a `profiles` row — 9bdf56d
 - [x] 5.3 Deploy from `main` succeeds, and the live site loads — 9bdf56d
-- [ ] 5.4 On a phone: an existing account is sent to `/profil/imie`; after saving a name, it returns to the map, and its events show that name
-- [ ] 5.5 On a phone: a pin shows the creator, "Szczegóły" opens the sheet, and a copied `/wydarzenia/<id>` link opened logged out leads through sign-in back to the event
+- [x] 5.4 On a phone: an existing account is sent to `/profil/imie`; after saving a name, it returns to the map, and its events show that name
+- [x] 5.5 On a phone: a pin shows the creator, "Szczegóły" opens the sheet, and a copied `/wydarzenia/<id>` link opened logged out leads through sign-in back to the event
 
 ### Phase 6: Share button
 
@@ -524,5 +524,5 @@ The name gate adds one primary-key `profiles` lookup per signed-in, non-public r
 
 #### Manual
 
-- [ ] 6.4 On a phone (live site), "Udostępnij" opens the system share sheet with the event's `/wydarzenia/<id>` link, and the shared link opens the event for another account
+- [x] 6.4 On a phone (live site), "Udostępnij" opens the system share sheet with the event's `/wydarzenia/<id>` link, and the shared link opens the event for another account
 - [x] 6.5 On a desktop browser, "Udostępnij" copies the link and shows "Skopiowano link" — 9bdf56d
