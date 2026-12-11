@@ -639,31 +639,31 @@ This change adds a table and a view, with no data migration. Rollback is the man
 
 #### Automated
 
-- [x] 2.1 Red first: each new `*.test.ts` fails before its module is implemented
-- [x] 2.2 Unit tests pass: `npm test`
-- [x] 2.3 Type checking passes: `npx astro check`
-- [x] 2.4 Linting passes: `npm run lint`
-- [x] 2.5 Deliberate break: changing the Warsaw offset logic in `warsawLocalToIso` (e.g. hardcoding +1 h) makes `npm test` fail, and so does removing the `isInsideArea` check from `parseCreateEvent`
+- [x] 2.1 Red first: each new `*.test.ts` fails before its module is implemented — 5bd955d
+- [x] 2.2 Unit tests pass: `npm test` — 5bd955d
+- [x] 2.3 Type checking passes: `npx astro check` — 5bd955d
+- [x] 2.4 Linting passes: `npm run lint` — 5bd955d
+- [x] 2.5 Deliberate break: changing the Warsaw offset logic in `warsawLocalToIso` (e.g. hardcoding +1 h) makes `npm test` fail, and so does removing the `isInsideArea` check from `parseCreateEvent` — 5bd955d
 
 #### Manual
 
-- [x] 2.6 Reviewer confirms that every expected value in `dates.test.ts` traces to the calendar table above, not to output from the code
+- [x] 2.6 Reviewer confirms that every expected value in `dates.test.ts` traces to the calendar table above, not to output from the code — 5bd955d
 
 ### Phase 3: Create-event API (test-first)
 
 #### Automated
 
-- [ ] 3.1 Red first: before the route exists, `npm run smoke:local` fails on the new events steps
-- [ ] 3.2 Build passes: `npm run build`
-- [ ] 3.3 Smoke test passes against local preview: `npm run smoke:local`
-- [ ] 3.4 Unit tests still pass: `npm test`
-- [ ] 3.5 Type checking passes: `npx astro check`
-- [ ] 3.6 Linting passes: `npm run lint`
-- [ ] 3.7 Test-plan §6.2 no longer contains "TBD"
+- [x] 3.1 Red first: before the route exists, `npm run smoke:local` fails on the new events steps
+- [x] 3.2 Build passes: `npm run build`
+- [x] 3.3 Smoke test passes against local preview: `npm run smoke:local`
+- [x] 3.4 Unit tests still pass: `npm test`
+- [x] 3.5 Type checking passes: `npx astro check`
+- [x] 3.6 Linting passes: `npm run lint`
+- [x] 3.7 Test-plan §6.2 no longer contains "TBD"
 
 #### Manual
 
-- [ ] 3.8 Signed in locally, the event created by the smoke run appears in Studio with the smoke user's `author_id` and the sent coordinates
+- [x] 3.8 Signed in locally, the event created by the smoke run appears in Studio with the smoke user's `author_id` and the sent coordinates
 
 ### Phase 4: Map view
 

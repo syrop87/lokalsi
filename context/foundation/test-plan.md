@@ -6,7 +6,7 @@
 >
 > Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
 >
-> Last updated: 2026-12-04
+> Last updated: 2026-12-11
 
 ## 1. Strategy
 
@@ -140,7 +140,25 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 ### 6.2 Adding a date/time or validation test
 
-- TBD — see §3 Phase 2 (Warsaw wall-clock round-trip, upcoming boundary, server-side rejection pattern with calendar-sourced expected values).
+- Warsaw wall-clock conversion: a hand-derived table of input → expected
+  UTC, built from CET = UTC+1, CEST = UTC+2 and that year's DST dates
+  (winter, summer, year boundary, spring gap, autumn overlap, malformed
+  input), plus one run with a non-Warsaw process time zone
+  (`process.env.TZ`) to prove the device's zone is ignored.
+- Validation: the validator is a pure function that takes an explicit
+  `now`; tests use a fixed `now` and assert which error keys are present,
+  never the Polish wording (§7). Test each rule at its boundary
+  (e.g. 80/81 chars, `now` vs `now + 1 s`).
+- Server-side rejection and read-back: smoke steps against the preview
+  (`scripts/smoke.mjs`, `requestJson`), signed in via the cookie jar. One
+  valid POST must read back the same coordinates, instant
+  (`Date.parse` equality, sent with an explicit offset) and tags; each
+  invalid field gets its own 400 step asserting `errors.<field>`.
+- "Upcoming" boundary: an `rls-check` step with events at yesterday 23:59
+  and today 00:01 Warsaw, midnight computed in the script via `Intl`, not
+  by the view's SQL.
+- Examples: `src/lib/dates.test.ts`, `src/lib/event-schema.test.ts`,
+  `scripts/smoke.mjs`, `scripts/rls-check.mjs`.
 
 ### 6.3 Adding an access or privacy check
 
@@ -161,6 +179,11 @@ the relevant rollout phase ships; before that, the sub-section reads
 - 2026-12-04 — Phase 1 (test runner bootstrap): Vitest 5.1.2 with a
   standalone `vitest.config.ts`; `npm test` is a required step in the CI
   `ci` job; seed test `src/lib/auth-form.test.ts` covers `readCredentials`.
+- 2026-12-11 — Phase 2 (event time and place correctness), inside
+  `post-event-on-map`: Vitest tables for `warsawLocalToIso`,
+  `formatEventDate`, `isInsideArea`, `parseCreateEvent` and the tag list vs
+  the migration; `rls-check` covers `events` RLS and the upcoming boundary;
+  `smoke` covers `POST /api/events` read-back, per-field 400s and 401.
 
 ## 7. What We Deliberately Don't Test
 
