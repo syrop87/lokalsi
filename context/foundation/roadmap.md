@@ -41,7 +41,7 @@ A person new to an area has no way to reach neighbours they don't know yet, so t
 | ---- | -------------------------- | --------------------------------------------------------------------------- | ------------- | ----------------------- | -------- |
 | F-01 | rls-verification-baseline  | (foundation) author-only data access rules proven on a first table          | —             | Access Control, FR-007  | done     |
 | S-01 | login-wall-polish          | sign up, stay logged in, log out, and see nothing without login, in Polish  | —             | FR-001, FR-002          | done     |
-| S-03 | post-event-on-map          | post an event with a map pin and see it on the neighbourhood map            | S-01, F-01    | FR-004, FR-006, FR-014  | in-progress |
+| S-03 | post-event-on-map          | post an event with a map pin and see it on the neighbourhood map            | S-01, F-01    | FR-004, FR-006, FR-014  | done |
 | S-04 | event-details              | open a pin and see the event's details and who created it                   | S-03          | FR-005, US-01           | proposed |
 | S-05 | join-event                 | join and leave a neighbour's event and see who has joined                   | S-04          | FR-008, FR-009, FR-010, US-01 | proposed |
 | S-02 | profile-hobbies            | write a self-description and choose hobbies in my profile                   | S-01, F-01    | FR-003, FR-013          | blocked  |
@@ -111,7 +111,7 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
   - What is on the fixed tag list? — Owner: user. Block: yes.
   - Which map provider? — Owner: user. Block: no.
 - **Risk:** The map is the costliest piece for a first web project, so it goes in the first event slice; it surfaces the biggest learning cost early.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-04: See event details
 
@@ -209,3 +209,4 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 
 - **F-01: (foundation) a migration workflow is proven against the hosted database, and a repeatable two-user check shows that only an author can change their own row** — Archived 2026-11-27 → `context/archive/2026-11-20-rls-verification-baseline/`. Lesson: —. Note: archived with hosted-project proof (plan rows 3.3–3.6: `supabase db push`, hosted `rls-check`, test-user cleanup, anon REST check) not ticked; see the archived `runbook.md`.
 - **S-01: user can sign up, stay logged in across visits, log out, and sees nothing but sign-up/login until logged in, with interface text in Polish** — Archived 2026-11-27 → `context/archive/2026-11-27-login-wall-polish/`. Lesson: —.
+- **S-03: user can post an event with title, description, date/time, tags and a pin on the neighbourhood map, and see upcoming events as pins.** — Archived 2026-12-11 → `context/archive/2026-12-04-post-event-on-map/`. Lesson: —.
