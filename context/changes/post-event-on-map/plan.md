@@ -704,6 +704,6 @@ This change adds a table and a view, with no data migration. Rollback is the man
 
 #### Manual
 
-- [x] 6.1 `supabase migration list --linked` shows both migrations applied on hosted
-- [x] 6.2 On `https://lokalsi.pborys.workers.dev`, from a phone, a signed-in user can post an event in Włochy and see it as a pin with a popup
-- [x] 6.3 A second account sees that event on the live site
+- [x] 6.1 `supabase migration list --linked` shows both migrations applied on hosted — 818b1f3
+- [x] 6.2 On `https://lokalsi.pborys.workers.dev`, from a phone, a signed-in user can post an event in Włochy and see it as a pin with a popup — 818b1f3
+- [x] 6.3 A second account sees that event on the live site — 818b1f3
