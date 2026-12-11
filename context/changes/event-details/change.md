@@ -9,3 +9,5 @@ updated: 2026-12-11
 ## Notes
 
 Roadmap S-04 (FR-005, US-01). Builds on S-03 (`post-event-on-map`, archived 2026-12-11).
+
+2026-12-11: after go-live (PR #5), Phase 6 "Share button" was added to this change by user decision (an explicit "Udostępnij" instead of relying on the address bar).

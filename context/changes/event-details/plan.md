@@ -16,7 +16,7 @@ A logged-in neighbour taps a pin and sees who created the event. A "Szczegóły"
 
 ## Desired End State
 
-On a phone, a user taps a pin: the popup shows title, Polish date, tags and **"Utworzone przez: <imię>"**, plus a **"Szczegóły"** button. The button opens a bottom sheet with title, date, tags, the full description and the creator, and the address bar changes to `/wydarzenia/<id>`. Closing the sheet, or pressing back, returns to `/`. Opening that link directly renders the map with the sheet already open. A past event opens with "To wydarzenie już się odbyło". An unknown or malformed id shows the map with "Nie znaleziono wydarzenia." (HTTP 404). A logged-out person who opens the link signs in and lands on the event.
+On a phone, a user taps a pin: the popup shows title, Polish date, tags and **"Utworzone przez: <imię>"**, plus a **"Szczegóły"** button. The button opens a bottom sheet with title, date, tags, the full description and the creator, and the address bar changes to `/wydarzenia/<id>`. A **"Udostępnij"** button in the sheet opens the phone's share sheet with that link (or copies it where sharing is not available). Closing the sheet, or pressing back, returns to `/`. Opening that link directly renders the map with the sheet already open. A past event opens with "To wydarzenie już się odbyło". An unknown or malformed id shows the map with "Nie znaleziono wydarzenia." (HTTP 404). A logged-out person who opens the link signs in and lands on the event.
 
 Every new account enters "Imię" at signup. An existing account without a name is sent to `/profil/imie` on its next page request and cannot create events (`/api/*` answers 403) until it saves one. No payload any user sees contains another user's email.
 
@@ -351,12 +351,68 @@ Apply the migration to hosted, deploy, and check the real flow on a phone.
 
 ---
 
+## Phase 6: Share button
+
+### Overview
+
+Added after go-live (user decision, 2026-12-11): users do not discover that the address bar holds a shareable link, and mobile browsers often hide it. A "Udostępnij" button in the details sheet makes sharing explicit. It stays inside S-04; link-preview (Open Graph) tags remain out of scope.
+
+### Changes Required:
+
+#### 1. Share rules
+
+**File**: `src/lib/share.ts` (+ `share.test.ts`)
+
+**Intent**: One definition of an event's link, and a pure choice of how to share it.
+
+**Contract**:
+- `eventPath(id: string): string` returns `/wydarzenia/<encoded id>`; `eventShareUrl(origin: string, id: string): string` returns the absolute URL. `useEventDetails` uses `eventPath`.
+- `pickShareMethod(nav): "native" | "clipboard" | "none"`: `native` when `nav.share` is a function, else `clipboard` when `nav.clipboard?.writeText` is a function, else `none`.
+- Tests: the path and URL for a UUID; each branch of `pickShareMethod` with stub navigators.
+
+#### 2. Share hook and button
+
+**Files**: `src/components/hooks/useShareLink.ts`, `src/components/map/EventDetailsSheet.tsx`
+
+**Intent**: One tap shares the canonical link; the user always gets feedback.
+
+**Contract**:
+- `useShareLink()` returns `{ status, share(event) }`, `status: "idle" | "copied" | "failed"`.
+- `native` → `navigator.share({ title, text: "<title> – <date>", url })`; a cancel (`AbortError`) stays `idle`, any other error falls back to the clipboard.
+- `clipboard` → `writeText(url)` then `copied`; failure or `none` → `failed`. `copied`/`failed` reset to `idle` after about 3 s.
+- The sheet's footer shows "Udostępnij" next to "Zamknij". `copied` shows "Skopiowano link"; `failed` shows a status line with the URL as selectable text.
+- The URL is built from the event id and `window.location.origin`, never read from the address bar.
+
+#### 3. Rollout
+
+**Intent**: Ship it the same way as Phase 5.
+
+**Contract**: PR to `main`, CI green, then `npx wrangler deploy` from `main`. No migration.
+
+### Success Criteria:
+
+#### Automated Verification:
+
+- Unit tests pass: `npm test`
+- Lint, types and build pass: `npm run lint`, `npx astro check` and `npm run build`
+- Smoke passes against local Supabase: `npm run smoke:local`
+
+#### Manual Verification:
+
+- On a phone (live site), "Udostępnij" opens the system share sheet with the event's `/wydarzenia/<id>` link, and the shared link opens the event for another account
+- On a desktop browser, "Udostępnij" copies the link and shows "Skopiowano link"
+
+**Implementation Note**: After completing this phase and all automated verification passes, pause here for manual confirmation from the human that the manual testing was successful before proceeding to the next phase.
+
+---
+
 ## Testing Strategy
 
 ### Unit Tests:
 
 - `parseDisplayName` boundaries and the sync of the max length with the migration
 - `safeNextPath`: accepted paths and open-redirect attacks, including tab and backslash tricks
+- `eventPath` / `eventShareUrl` and `pickShareMethod` branches
 - `isPastEvent`: winter, summer and the "already tomorrow in Warsaw, still today in UTC" case, with calendar-derived values
 - `signinRedirect` and `nameGate`: every branch (exempt paths, API → forbidden, `/` without `next`)
 - `readSignUp`: a missing or invalid name
@@ -452,8 +508,21 @@ The name gate adds one primary-key `profiles` lookup per signed-in, non-public r
 
 #### Manual
 
-- [ ] 5.1 `supabase db push` applies `20261211140000_event_authors.sql` on hosted without errors
-- [ ] 5.2 Hosted SQL check: no `auth.users` row lacks a `profiles` row
-- [ ] 5.3 Deploy from `main` succeeds, and the live site loads
+- [x] 5.1 `supabase db push` applies `20261211140000_event_authors.sql` on hosted without errors
+- [x] 5.2 Hosted SQL check: no `auth.users` row lacks a `profiles` row
+- [x] 5.3 Deploy from `main` succeeds, and the live site loads
 - [ ] 5.4 On a phone: an existing account is sent to `/profil/imie`; after saving a name, it returns to the map, and its events show that name
 - [ ] 5.5 On a phone: a pin shows the creator, "Szczegóły" opens the sheet, and a copied `/wydarzenia/<id>` link opened logged out leads through sign-in back to the event
+
+### Phase 6: Share button
+
+#### Automated
+
+- [x] 6.1 Unit tests pass: `npm test`
+- [x] 6.2 Lint, types and build pass: `npm run lint`, `npx astro check` and `npm run build`
+- [x] 6.3 Smoke passes against local Supabase: `npm run smoke:local`
+
+#### Manual
+
+- [ ] 6.4 On a phone (live site), "Udostępnij" opens the system share sheet with the event's `/wydarzenia/<id>` link, and the shared link opens the event for another account
+- [x] 6.5 On a desktop browser, "Udostępnij" copies the link and shows "Skopiowano link"

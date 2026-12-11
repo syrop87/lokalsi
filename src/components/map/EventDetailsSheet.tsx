@@ -1,9 +1,11 @@
 import { useState } from "react";
 
+import { useShareLink } from "@/components/hooks/useShareLink";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { formatEventDate, isPastEvent } from "@/lib/dates";
 import { authorLabel } from "@/lib/display-name";
+import { eventShareUrl } from "@/lib/share";
 import { tagLabel } from "@/lib/tags";
 import type { EventDTO } from "@/types";
 
@@ -18,6 +20,7 @@ export default function EventDetailsSheet({ event, onClose }: EventDetailsSheetP
   const [shown, setShown] = useState<EventDTO | null>(event);
   if (event !== null && event !== shown) setShown(event);
   const current = event ?? shown;
+  const { status: shareStatus, share } = useShareLink();
 
   return (
     <Sheet
@@ -51,7 +54,24 @@ export default function EventDetailsSheet({ event, onClose }: EventDetailsSheetP
               <p className="text-sm break-words whitespace-pre-line">{current.description}</p>
               <p className="text-muted-foreground text-sm">Utworzone przez: {authorLabel(current.authorName)}</p>
             </div>
-            <div className="flex shrink-0 border-t p-4">
+            {shareStatus === "failed" && (
+              <p role="status" className="text-muted-foreground shrink-0 border-t px-4 pt-3 text-sm">
+                Nie udało się udostępnić. Skopiuj link:{" "}
+                <span className="text-foreground break-all select-all">
+                  {eventShareUrl(window.location.origin, current.id)}
+                </span>
+              </p>
+            )}
+            <div className="flex shrink-0 gap-2 border-t p-4">
+              <Button
+                type="button"
+                className="flex-1"
+                onClick={() => {
+                  void share(current);
+                }}
+              >
+                {shareStatus === "copied" ? "Skopiowano link" : "Udostępnij"}
+              </Button>
               <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
                 Zamknij
               </Button>
