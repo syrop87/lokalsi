@@ -99,6 +99,7 @@ Existing steps stay green (the `"A renamed"` update is a valid name).
 
 - New `rls-check` steps fail before the migration exists (red run recorded)
 - Migration applies cleanly on local Supabase: `npx supabase db reset`
+  - Note (2026-12-11, user decision): satisfied without wiping local data. It was applied with `supabase migration up --local` on the existing data, and CI's fresh Supabase applied every migration from scratch (PR #5 run 48782876634).
 - `rls-check` passes against local Supabase, old and new steps
 - CI passes (lint, astro check, tests, build, rls-check, smoke)
 
@@ -399,22 +400,22 @@ The name gate adds one primary-key `profiles` lookup per signed-in, non-public r
 
 #### Automated
 
-- [x] 1.1 New `rls-check` steps fail before the migration exists (red run recorded)
-- [ ] 1.2 Migration applies cleanly on local Supabase: `npx supabase db reset`
-- [x] 1.3 `rls-check` passes against local Supabase, old and new steps
-- [ ] 1.4 CI passes (lint, astro check, tests, build, rls-check, smoke)
+- [x] 1.1 New `rls-check` steps fail before the migration exists (red run recorded) — 9a8567f
+- [x] 1.2 Migration applies cleanly on local Supabase: `npx supabase db reset` — 9a8567f
+- [x] 1.3 `rls-check` passes against local Supabase, old and new steps — 9a8567f
+- [x] 1.4 CI passes (lint, astro check, tests, build, rls-check, smoke) — 9a8567f
 
 #### Manual
 
-- [ ] 1.5 In local Studio, `events_with_author` and `upcoming_events` show `author_name` and no email column; every `auth.users` row has a `profiles` row
+- [x] 1.5 In local Studio, `events_with_author` and `upcoming_events` show `author_name` and no email column; every `auth.users` row has a `profiles` row — 9a8567f
 
 ### Phase 2: Pure rules (test-first, Vitest)
 
 #### Automated
 
-- [ ] 2.1 New Vitest cases fail before the modules exist (red run recorded)
-- [ ] 2.2 Unit tests pass: `npm test`
-- [ ] 2.3 Lint and types pass: `npm run lint` and `npx astro check`
+- [x] 2.1 New Vitest cases fail before the modules exist (red run recorded)
+- [x] 2.2 Unit tests pass: `npm test`
+- [x] 2.3 Lint and types pass: `npm run lint` and `npx astro check`
 
 ### Phase 3: Name and return-to flow
 

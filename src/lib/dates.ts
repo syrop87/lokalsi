@@ -63,3 +63,21 @@ const displayFormatter = new Intl.DateTimeFormat("pl-PL", {
 export function formatEventDate(iso: string): string {
   return displayFormatter.format(new Date(iso));
 }
+
+/** Today's 00:00 in Warsaw (for the given instant) as an exact moment, in ms. */
+function warsawMidnightMs(now: Date): number {
+  const p = Object.fromEntries(partsFormatter.formatToParts(now).map((part) => [part.type, part.value]));
+  const pad = (value: string) => value.padStart(2, "0");
+  // Midnight is never inside a Polish DST gap or overlap (changes happen at 02:00/03:00).
+  const iso = warsawLocalToIso(`${p.year}-${pad(p.month)}-${pad(p.day)}T00:00`);
+  if (!iso) throw new Error(`cannot compute Warsaw midnight for ${now.toISOString()}`);
+  return Date.parse(iso);
+}
+
+/**
+ * True when the event started before today's 00:00 in Warsaw: the exact complement of the
+ * upcoming_events view, so an event from earlier today is not past yet.
+ */
+export function isPastEvent(startsAtIso: string, now: Date): boolean {
+  return Date.parse(startsAtIso) < warsawMidnightMs(now);
+}
