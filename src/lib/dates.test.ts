@@ -1,6 +1,6 @@
 import { afterEach, describe, it, expect } from "vitest";
 
-import { formatEventDate, warsawLocalToIso } from "@/lib/dates";
+import { formatEventDate, isPastEvent, warsawLocalToIso } from "@/lib/dates";
 
 // Every expected value below is hand-derived from the calendar, never from the code under test:
 // CET = UTC+1, CEST = UTC+2; 2026 DST changes in Poland:
@@ -67,5 +67,23 @@ describe("formatEventDate", () => {
     expect(text).toContain("1");
     expect(text).toContain("2027");
     expect(text).toContain("00:30");
+  });
+});
+
+// "Past" = starts before today's 00:00 in Warsaw: the exact complement of the upcoming_events view.
+// Warsaw midnight by hand: winter CET 00:00 = 23:00Z the day before; summer CEST 00:00 = 22:00Z.
+describe("isPastEvent", () => {
+  const PAST_CASES: [now: string, startsAt: string, past: boolean, why: string][] = [
+    ["2026-12-11T10:00:00Z", "2026-12-10T22:59:00Z", true, "winter: 23:59 Warsaw yesterday"],
+    ["2026-12-11T10:00:00Z", "2026-12-10T23:00:00Z", false, "winter: 00:00 Warsaw today"],
+    ["2026-12-11T10:00:00Z", "2026-12-11T08:00:00Z", false, "earlier today is not past"],
+    ["2026-07-01T10:00:00Z", "2026-06-30T21:59:00Z", true, "summer: 23:59 Warsaw yesterday"],
+    ["2026-07-01T10:00:00Z", "2026-06-30T22:00:00Z", false, "summer: 00:00 Warsaw today"],
+    ["2026-12-10T23:30:00Z", "2026-12-10T22:00:00Z", true, "already 11 Dec in Warsaw, still 10 Dec in UTC"],
+    ["2026-12-10T22:30:00Z", "2026-12-10T22:00:00Z", false, "still 10 Dec in Warsaw (23:30)"],
+  ];
+
+  it.each(PAST_CASES)("at %s, an event at %s is past: %s (%s)", (now, startsAt, past) => {
+    expect(isPastEvent(startsAt, new Date(now))).toBe(past);
   });
 });

@@ -1,0 +1,40 @@
+---
+import { z } from "zod";
+
+import MapPage from "@/components/map/MapPage.astro";
+import { getEventById } from "@/lib/services/events";
+import { createClient } from "@/lib/supabase";
+import type { EventDTO } from "@/types";
+
+const NOT_FOUND_NOTICE = "Nie znaleziono wydarzenia.";
+const LOAD_FAILED_NOTICE = "Nie udało się wczytać wydarzenia.";
+
+// Any date: a past event opened from a shared link still shows, with a "już się odbyło" note.
+let event: EventDTO | null = null;
+let notice: string | undefined;
+
+// A malformed id never reaches the database; it is as unknown as a well-formed one that does not exist.
+const id = z.uuid().safeParse(Astro.params.id);
+let notFound = !id.success;
+
+// Without a Supabase client MapPage already shows its own load notice.
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+if (id.success && supabase) {
+  try {
+    event = await getEventById(supabase, id.data);
+    notFound = event === null;
+  } catch (error) {
+    // The user sees a notice; the cause must still reach the Worker logs.
+    // eslint-disable-next-line no-console
+    console.error("getEventById failed", error);
+    notice = LOAD_FAILED_NOTICE;
+  }
+}
+
+if (notFound) {
+  Astro.response.status = 404;
+  notice = NOT_FOUND_NOTICE;
+}
+---
+
+<MapPage initialOpenEvent={event ?? undefined} notice={notice} />

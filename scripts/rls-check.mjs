@@ -1,9 +1,11 @@
 // RLS check: proves the access rules on public.profiles and public.events (plus the
-// "upcoming" cut-off of public.upcoming_events) with two real users and an anonymous visitor.
+// "upcoming" cut-off of public.upcoming_events and the creator view public.events_with_author)
+// with two real users and an anonymous visitor.
 // Zero dependencies on purpose. Works against local, CI and hosted Supabase:
 //   SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_KEY=<anon key> node scripts/rls-check.mjs
-// Hosted runs leave two `rls-check-*` users in auth, plus the test events they created:
-// delete the users from the Supabase console afterwards; their events go with them (on delete cascade).
+// Hosted runs leave `rls-check-*` users in auth (A, B and three invalid-name sign-ups), plus the test
+// events they created: delete the users from the Supabase console afterwards; their events go with them
+// (on delete cascade).
 
 import { randomUUID } from "node:crypto";
 
@@ -18,12 +20,17 @@ if (!SUPABASE_URL || !SUPABASE_KEY) {
 const password = "Rls-Check-Passw0rd!";
 const stamp = Date.now();
 
-async function signUp(label) {
+// displayName goes into the sign-up's user metadata, like the app's signup form does.
+async function signUp(label, displayName) {
   const email = `rls-check-${stamp}-${label}@example.com`;
   const response = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
     method: "POST",
     headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({
+      email,
+      password,
+      ...(displayName === undefined ? {} : { data: { display_name: displayName } }),
+    }),
   });
   const body = await response.json();
   if (!response.ok || !body.access_token) {
@@ -31,7 +38,7 @@ async function signUp(label) {
       `sign-up of user ${label} failed (HTTP ${response.status}); is email confirmation off? ${JSON.stringify(body)}`,
     );
   }
-  return { id: body.user.id, token: body.access_token };
+  return { id: body.user.id, token: body.access_token, email };
 }
 
 // token = undefined means an anonymous request (anon key only).
@@ -54,6 +61,21 @@ async function rest(table, token, query, { method = "GET", body } = {}) {
 const profiles = (...args) => rest("profiles", ...args);
 const events = (...args) => rest("events", ...args);
 const upcomingEvents = (...args) => rest("upcoming_events", ...args);
+const eventsWithAuthor = (...args) => rest("events_with_author", ...args);
+
+// What a creator view may expose: the event's own columns plus the author's display name, nothing else.
+const CREATOR_VIEW_KEYS = [
+  "author_id",
+  "author_name",
+  "created_at",
+  "description",
+  "id",
+  "lat",
+  "lng",
+  "starts_at",
+  "tags",
+  "title",
+];
 
 // Today's 00:00 in Warsaw as an exact instant, computed here with Intl, independently of the
 // view's SQL. Polish DST changes happen at 02:00/03:00, never at midnight, so the offset taken
@@ -105,10 +127,35 @@ let a;
 let b;
 
 step("two users sign up and each gets a profile row", async () => {
-  a = await signUp("a");
-  b = await signUp("b");
+  a = await signUp("a", "  Ania  ");
+  b = await signUp("b", "Bartek");
   const res = await profiles(a.token, `?id=in.(${a.id},${b.id})&select=id`);
   expect(res.ok && res.rows.length === 2, `expected both profile rows (trigger), got ${JSON.stringify(res.json)}`);
+});
+
+step("the name given at signup lands in the profile, trimmed", async () => {
+  const res = await profiles(a.token, `?id=in.(${a.id},${b.id})&select=id,display_name`);
+  const names = Object.fromEntries(res.rows.map((r) => [r.id, r.display_name]));
+  expect(
+    names[a.id] === "Ania" && names[b.id] === "Bartek",
+    `expected "Ania" and "Bartek", got ${JSON.stringify(res.json)}`,
+  );
+});
+
+step("an invalid name at signup is dropped without blocking the signup", async () => {
+  const invalid = [
+    ["at", "ania@example.com"],
+    ["long", "x".repeat(41)],
+    ["blank", "   "],
+  ];
+  for (const [label, name] of invalid) {
+    const user = await signUp(`invalid-${label}`, name); // throws if the trigger broke the sign-up
+    const res = await profiles(user.token, `?id=eq.${user.id}&select=display_name`);
+    expect(
+      res.ok && res.rows.length === 1 && res.rows[0].display_name === null,
+      `"${label}" name should be stored as null, got ${JSON.stringify(res.json)}`,
+    );
+  }
 });
 
 step("a logged-in user can read every profile", async () => {
@@ -137,6 +184,38 @@ step("user A cannot hand their row's id over to B", async () => {
   expect(!res.ok || res.rows.length === 0, `id change was accepted: ${JSON.stringify(res.json)}`);
   const check = await profiles(a.token, `?id=eq.${a.id}&select=id`);
   expect(check.rows.length === 1, "A's row id changed");
+});
+
+step("user A cannot set an invalid name", async () => {
+  const invalid = [
+    ["an email-like name", "a@b.pl"],
+    ["a 41-character name", "x".repeat(41)],
+    ["a blank name", "   "],
+    ["an untrimmed name", " Ania"],
+  ];
+  for (const [label, name] of invalid) {
+    const res = await profiles(a.token, `?id=eq.${a.id}`, { method: "PATCH", body: { display_name: name } });
+    expect(
+      !res.ok && res.json?.code === "23514",
+      `${label} was not rejected by the check constraint: HTTP ${res.status} ${JSON.stringify(res.json)}`,
+    );
+  }
+  const check = await profiles(a.token, `?id=eq.${a.id}&select=display_name`);
+  expect(check.rows[0]?.display_name === "A renamed", `A's name changed: ${JSON.stringify(check.json)}`);
+});
+
+step("user A can change only the name column of their profile", async () => {
+  const before = await profiles(a.token, `?id=eq.${a.id}&select=created_at`);
+  const res = await profiles(a.token, `?id=eq.${a.id}`, {
+    method: "PATCH",
+    body: { created_at: "2000-01-01T00:00:00Z" },
+  });
+  expect(
+    !res.ok && res.json?.code === "42501",
+    `update of created_at was not denied: HTTP ${res.status} ${JSON.stringify(res.json)}`,
+  );
+  const after = await profiles(a.token, `?id=eq.${a.id}&select=created_at`);
+  expect(after.rows[0]?.created_at === before.rows[0]?.created_at, `created_at changed: ${JSON.stringify(after.json)}`);
 });
 
 step("nobody can delete profiles through the API", async () => {
@@ -270,6 +349,45 @@ step("upcoming_events cuts off at today's midnight in Warsaw", async () => {
   }
 });
 
+step("user B sees A's event with A's name in both creator views", async () => {
+  for (const [view, read] of [
+    ["events_with_author", eventsWithAuthor],
+    ["upcoming_events", upcomingEvents],
+  ]) {
+    const res = await read(b.token, `?id=eq.${eventA.id}&select=id,author_id,author_name`);
+    expect(
+      res.ok && res.rows.length === 1 && res.rows[0].author_id === a.id && res.rows[0].author_name === "A renamed",
+      `${view}: expected A's event with author_name "A renamed", got HTTP ${res.status} ${JSON.stringify(res.json)}`,
+    );
+  }
+});
+
+step("creator views expose only the event columns and author_name, never an email", async () => {
+  for (const [view, read] of [
+    ["events_with_author", eventsWithAuthor],
+    ["upcoming_events", upcomingEvents],
+  ]) {
+    const res = await read(b.token, `?id=in.(${eventA.id},${eventB.id})&select=*`);
+    expect(res.ok && res.rows.length === 2, `${view}: expected 2 rows, got ${JSON.stringify(res.json)}`);
+    for (const row of res.rows) {
+      const keys = Object.keys(row).sort();
+      expect(
+        JSON.stringify(keys) === JSON.stringify(CREATOR_VIEW_KEYS),
+        `${view}: unexpected columns ${JSON.stringify(keys)}`,
+      );
+    }
+    const text = JSON.stringify(res.json);
+    expect(!text.includes(a.email) && !text.includes(b.email), `${view}: payload contains a user's email`);
+  }
+});
+
+step("an anonymous visitor sees no creators", async () => {
+  const res = await eventsWithAuthor(undefined, `?id=in.(${eventA.id},${eventB.id})&select=id,author_name`);
+  // Must be refused by privileges/RLS, not merely missing: a 404 means the view does not exist.
+  expect(res.status !== 404, `events_with_author does not exist: ${JSON.stringify(res.json)}`);
+  expect(!res.ok || res.rows.length === 0, `anonymous creator read leaked rows: ${JSON.stringify(res.json)}`);
+});
+
 step("an anonymous visitor sees no events and cannot create one", async () => {
   const read = await events(undefined, `?id=in.(${eventA.id},${eventB.id})&select=id`);
   expect(!read.ok || read.rows.length === 0, `anonymous events read leaked rows: ${JSON.stringify(read.json)}`);
@@ -282,14 +400,21 @@ step("an anonymous visitor sees no events and cannot create one", async () => {
   expect(!write.ok, `anonymous insert was accepted: ${JSON.stringify(write.json)}`);
 });
 
+// Every step runs, so one run shows every broken rule; later steps that need state from a failed
+// earlier one will fail too.
+let failed = 0;
 for (const [name, fn] of steps) {
   try {
     await fn();
     console.log(`ok   ${name}`);
   } catch (error) {
+    failed++;
     console.error(`FAIL ${name}\n     ${error.message}`);
-    process.exit(1);
   }
 }
 
+if (failed) {
+  console.error(`\nRLS check failed: ${failed} step(s)`);
+  process.exit(1);
+}
 console.log("RLS check passed");

@@ -4,18 +4,23 @@ import { MapContainer, Marker, Popup, TileLayer, useMapEvents } from "react-leaf
 import "leaflet/dist/leaflet.css";
 
 import { useCreateEvent, type CreateEventFormValues, type DraftPosition } from "@/components/hooks/useCreateEvent";
+import { useEventDetails } from "@/components/hooks/useEventDetails";
 import { Button } from "@/components/ui/button";
 import { formatEventDate } from "@/lib/dates";
+import { authorLabel } from "@/lib/display-name";
 import { AREA_BOUNDS, MAP_CENTER, MAP_MIN_ZOOM, MAP_ZOOM, TILE_ATTRIBUTION, TILE_URL } from "@/lib/map-config";
 import { tagLabel } from "@/lib/tags";
 import { cn } from "@/lib/utils";
 import type { EventDTO } from "@/types";
 
 import CreateEventSheet from "./CreateEventSheet";
+import EventDetailsSheet from "./EventDetailsSheet";
 import { draftPinIcon, eventPinIcon } from "./eventPin";
 
 interface EventMapProps {
   initialEvents: EventDTO[];
+  /** Opened from a /wydarzenia/<id> link: its sheet is open on load and the map starts centred on it. */
+  initialOpenEvent?: EventDTO;
 }
 
 const MAX_BOUNDS: [[number, number], [number, number]] = [
@@ -23,11 +28,12 @@ const MAX_BOUNDS: [[number, number], [number, number]] = [
   [AREA_BOUNDS.north, AREA_BOUNDS.east],
 ];
 
-export default function EventMap({ initialEvents }: EventMapProps) {
+export default function EventMap({ initialEvents, initialOpenEvent }: EventMapProps) {
   // Held in state so the create flow can append new events without a reload.
   const [events, setEvents] = useState<EventDTO[]>(initialEvents);
   const [openEventId, setOpenEventId] = useState<string | null>(null);
   const create = useCreateEvent();
+  const details = useEventDetails(events, initialOpenEvent);
 
   const handleSubmit = async (form: CreateEventFormValues) => {
     const event = await create.submit(form);
@@ -44,7 +50,7 @@ export default function EventMap({ initialEvents }: EventMapProps) {
     // stay under the portalled z-50 sheet.
     <div className={cn("relative isolate z-0 h-full w-full", create.status === "placing" && "map-placing")}>
       <MapContainer
-        center={MAP_CENTER}
+        center={initialOpenEvent ? [initialOpenEvent.lat, initialOpenEvent.lng] : MAP_CENTER}
         zoom={MAP_ZOOM}
         minZoom={MAP_MIN_ZOOM}
         maxBounds={MAX_BOUNDS}
@@ -54,7 +60,7 @@ export default function EventMap({ initialEvents }: EventMapProps) {
         <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
         {create.status === "placing" && <PlacementHandler onPlace={create.placeDraft} />}
         {events.map((event) => (
-          <EventMarker key={event.id} event={event} autoOpen={event.id === openEventId} />
+          <EventMarker key={event.id} event={event} autoOpen={event.id === openEventId} onShowDetails={details.open} />
         ))}
         {create.draftPosition && (
           <Marker
@@ -95,6 +101,8 @@ export default function EventMap({ initialEvents }: EventMapProps) {
         onSubmit={(form) => void handleSubmit(form)}
         onCancel={create.cancel}
       />
+
+      <EventDetailsSheet event={details.openEvent} onClose={details.close} />
     </div>
   );
 }
@@ -108,7 +116,13 @@ function PlacementHandler({ onPlace }: { onPlace: (position: DraftPosition) => v
   return null;
 }
 
-function EventMarker({ event, autoOpen }: { event: EventDTO; autoOpen: boolean }) {
+interface EventMarkerProps {
+  event: EventDTO;
+  autoOpen: boolean;
+  onShowDetails: (event: EventDTO) => void;
+}
+
+function EventMarker({ event, autoOpen, onShowDetails }: EventMarkerProps) {
   const markerRef = useRef<LeafletMarker>(null);
 
   // A just-created event opens its popup so the author sees it landed.
@@ -131,6 +145,17 @@ function EventMarker({ event, autoOpen }: { event: EventDTO; autoOpen: boolean }
               ))}
             </ul>
           )}
+          <p className="text-muted-foreground text-sm">Utworzone przez: {authorLabel(event.authorName)}</p>
+          <Button
+            type="button"
+            size="sm"
+            className="mt-1 w-full"
+            onClick={() => {
+              onShowDetails(event);
+            }}
+          >
+            Szczegóły
+          </Button>
         </div>
       </Popup>
     </Marker>
