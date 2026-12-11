@@ -12,7 +12,7 @@ S-03 is live: pins on a Włochy map, with a popup that shows title, date and tag
 
 ## Desired End State
 
-The popup shows "Utworzone przez: <imię>" and a "Szczegóły" button. The bottom sheet shows the description and creator, and the address bar reads `/wydarzenia/<id>`. The link opens straight into the sheet, also after signing in from a logged-out state. A past event is shown with "To wydarzenie już się odbyło", and an unknown id gets a 404 with a notice. Every account has a name: it is asked at signup, and existing accounts are prompted once and cannot use the site or API until they save one.
+The popup shows "Utworzone przez: <imię>" and a "Szczegóły" button. The bottom sheet shows the description and creator, and the address bar reads `/wydarzenia/<id>`. A "Udostępnij" button opens the phone's share sheet with that link (or copies it). The link opens straight into the sheet, also after signing in from a logged-out state. A past event is shown with "To wydarzenie już się odbyło", and an unknown id gets a 404 with a notice. Every account has a name: it is asked at signup, and existing accounts are prompted once and cannot use the site or API until they save one.
 
 ## Key Decisions Made
 
@@ -28,6 +28,7 @@ The popup shows "Utworzone przez: <imię>" and a "Szczegóły" button. The botto
 | Creator join | `security_invoker` view `events_with_author` (left join profiles); `upcoming_events` rebuilt on it | One source for list and details; RLS stays in force; `auth.users` never joined |
 | Profile hardening | Name check (1–40 chars, trimmed, no `@`), column-level `update (display_name)`, backfill of missing rows | Lessons rule; the backfill is what makes the name prompt work for old accounts |
 | Privacy tests | Slice-scoped: `rls-check` key set / no email; smoke payload keys; test-plan Phase 3 not opened | Proves the new exposure at the cheapest layer, like S-03 |
+| Sharing the link | "Udostępnij" button: Web Share API, clipboard fallback (Phase 6, added after go-live) | Users don't discover the address bar, and mobile browsers hide it |
 | Test-first scope | Phases 1–2 via `/10x-tdd`; 3–4 via `/10x-implement`; 5 manual | Only phases with outcomes assertable before code exists |
 
 ## Scope
@@ -41,6 +42,7 @@ The popup shows "Utworzone przez: <imię>" and a "Szczegóły" button. The botto
 - `MapPage.astro` and `/wydarzenia/[id]`
 - the popup creator, `EventDetailsSheet` and `useEventDetails`
 - `rls-check` and smoke steps
+- the "Udostępnij" share button (`share.ts`, `useShareLink`)
 - hosted push and deploy
 
 **Out of scope:**
@@ -66,9 +68,10 @@ Signup stores `display_name` in user metadata. The trigger copies it, sanitised,
 | 3. Name and return-to flow | Signup field, `/profil/imie`, middleware gate + `next`, sign-in return, smoke | Redirect loop for an account without a profile row; touches S-01 auth code |
 | 4. Event details and shareable link | Popup creator, details sheet, `/wydarzenia/[id]`, past/404, URL sync, smoke | History/back behaviour on a phone; sheet under Leaflet |
 | 5. Go live | Hosted `db push` before deploy; phone checks | Deploying before the push breaks the map (`author_name` missing) |
+| 6. Share button | "Udostępnij" in the sheet (native share, clipboard fallback); redeploy | Share API differences between phone browsers; no feedback when both fail |
 
 **Prerequisites:** local Supabase (Docker), a phone for the manual checks, and the hosted Supabase link and Wrangler auth for Phase 5.
-**Estimated effort:** about 4–5 sessions across 5 phases.
+**Estimated effort:** about 5 sessions across 6 phases.
 
 ## Open Risks & Assumptions
 

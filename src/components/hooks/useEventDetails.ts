@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { eventPath } from "@/lib/share";
 import type { EventDTO } from "@/types";
 
 const DETAILS_PATH = /^\/wydarzenia\/([^/]+)\/?$/;
@@ -12,10 +13,6 @@ interface DetailsHistoryState {
 
 function isPushedByApp(state: unknown): state is DetailsHistoryState {
   return typeof state === "object" && state !== null && "lokalsiEventDetails" in state;
-}
-
-function detailsPath(id: string): string {
-  return `/wydarzenia/${encodeURIComponent(id)}`;
 }
 
 /**
@@ -49,8 +46,8 @@ export function useEventDetails(events: EventDTO[], initialOpenEvent?: EventDTO)
   const open = useCallback((event: EventDTO) => {
     const state: DetailsHistoryState = { lokalsiEventDetails: true };
     // Switching from one open event to another replaces the entry, so back still leads to the map.
-    if (isPushedByApp(window.history.state)) window.history.replaceState(state, "", detailsPath(event.id));
-    else window.history.pushState(state, "", detailsPath(event.id));
+    if (isPushedByApp(window.history.state)) window.history.replaceState(state, "", eventPath(event.id));
+    else window.history.pushState(state, "", eventPath(event.id));
     setOpenEvent(event);
   }, []);
 
