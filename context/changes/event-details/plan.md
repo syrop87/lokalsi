@@ -436,17 +436,17 @@ The name gate adds one primary-key `profiles` lookup per signed-in, non-public r
 
 #### Automated
 
-- [x] 4.1 Unit tests pass: `npm test`
-- [x] 4.2 Lint, types and build pass: `npm run lint`, `npx astro check` and `npm run build`
-- [x] 4.3 Smoke passes against local Supabase: `npm run smoke:local`, including the new steps
-- [x] 4.4 `rls-check` still passes
+- [x] 4.1 Unit tests pass: `npm test` — 4e1a2e7
+- [x] 4.2 Lint, types and build pass: `npm run lint`, `npx astro check` and `npm run build` — 4e1a2e7
+- [x] 4.3 Smoke passes against local Supabase: `npm run smoke:local`, including the new steps — 4e1a2e7
+- [x] 4.4 `rls-check` still passes — 4e1a2e7
 
 #### Manual
 
-- [x] 4.5 On a phone-sized viewport, the pin popup shows the creator, and "Szczegóły" opens the sheet with the full description, above the map
-- [x] 4.6 The address bar shows `/wydarzenia/<id>` while the sheet is open; back and close both return to `/` with the map intact
-- [x] 4.7 Pasting the link in a new tab opens the map with the sheet open; a past event shows the "już się odbyło" note; an unknown id shows the notice
-- [x] 4.8 A just-created event shows the author's own name in its popup
+- [x] 4.5 On a phone-sized viewport, the pin popup shows the creator, and "Szczegóły" opens the sheet with the full description, above the map — 4e1a2e7
+- [x] 4.6 The address bar shows `/wydarzenia/<id>` while the sheet is open; back and close both return to `/` with the map intact — 4e1a2e7
+- [x] 4.7 Pasting the link in a new tab opens the map with the sheet open; a past event shows the "już się odbyło" note; an unknown id shows the notice — 4e1a2e7
+- [x] 4.8 A just-created event shows the author's own name in its popup — 4e1a2e7
 
 ### Phase 5: Go live
 
