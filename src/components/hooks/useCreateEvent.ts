@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 
 import { warsawLocalToIso } from "@/lib/dates";
 import type { CreateEventErrors, CreateEventField } from "@/lib/event-schema";
+import { isInsideArea } from "@/lib/map-config";
 import type { CreateEventCommand, EventDTO, TagSlug } from "@/types";
 
 export type CreateEventStatus = "idle" | "placing" | "editing" | "submitting";
@@ -21,6 +22,7 @@ export interface CreateEventFormValues {
 
 const FIELDS: readonly CreateEventField[] = ["title", "description", "startsAt", "location", "tags"];
 
+const OUTSIDE_AREA_MESSAGE = "Wybierz miejsce we Włochach.";
 const MISSING_DATE_MESSAGE = "Podaj datę i godzinę.";
 const INVALID_FORM_MESSAGE = "Nieprawidłowe dane formularza.";
 const SAVE_FAILED_MESSAGE = "Nie udało się zapisać wydarzenia. Spróbuj ponownie.";
@@ -63,7 +65,13 @@ export function useCreateEvent() {
     setStatus("placing");
   }, []);
 
+  /** Accepts the pin only inside Włochy; otherwise stays in `placing` with a hint (shown via formError). */
   const placeDraft = useCallback((position: DraftPosition) => {
+    if (!isInsideArea(position.lat, position.lng)) {
+      setFormError(OUTSIDE_AREA_MESSAGE);
+      return;
+    }
+    setFormError(null);
     setDraftPosition(position);
     setStatus("editing");
   }, []);

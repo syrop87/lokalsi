@@ -221,6 +221,27 @@ step("an unknown tag or an empty tag list is rejected by the check constraint", 
   );
 });
 
+step("a direct insert cannot bypass the API rules", async () => {
+  const long = await events(a.token, "", { method: "POST", body: eventBody({ title: "x".repeat(81) }) });
+  expect(
+    !long.ok && long.json?.code === "23514",
+    `81-character title accepted: HTTP ${long.status} ${JSON.stringify(long.json)}`,
+  );
+  const blank = await events(a.token, "", { method: "POST", body: eventBody({ title: "   " }) });
+  expect(
+    !blank.ok && blank.json?.code === "23514",
+    `whitespace-only title accepted: HTTP ${blank.status} ${JSON.stringify(blank.json)}`,
+  );
+  const createdAt = await events(a.token, "", {
+    method: "POST",
+    body: eventBody({ created_at: "2000-01-01T00:00:00Z" }),
+  });
+  expect(
+    !createdAt.ok && createdAt.json?.code === "42501",
+    `insert with created_at was not denied: HTTP ${createdAt.status} ${JSON.stringify(createdAt.json)}`,
+  );
+});
+
 step("upcoming_events cuts off at today's midnight in Warsaw", async () => {
   const midnight = warsawMidnightToday().getTime();
   const cases = [

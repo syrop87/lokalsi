@@ -10,6 +10,10 @@ export type CreateEventErrors = Partial<Record<CreateEventField, string>>;
 export type ParseCreateEventResult =
   { ok: true; command: CreateEventCommand } | { ok: false; errors: CreateEventErrors };
 
+/** Also enforced by the events_title_length / events_description_length DB checks (kept in sync by a test). */
+export const TITLE_MAX_LENGTH = 80;
+export const DESCRIPTION_MAX_LENGTH = 1000;
+
 const MESSAGES: Record<CreateEventField, string> = {
   title: "Podaj tytuł (maks. 80 znaków).",
   description: "Dodaj opis (maks. 1000 znaków).",
@@ -21,8 +25,8 @@ const MESSAGES: Record<CreateEventField, string> = {
 export function createEventSchema(now: Date) {
   return z
     .object({
-      title: z.string().trim().min(1).max(80),
-      description: z.string().trim().min(1).max(1000),
+      title: z.string().trim().min(1).max(TITLE_MAX_LENGTH),
+      description: z.string().trim().min(1).max(DESCRIPTION_MAX_LENGTH),
       startsAt: z.iso.datetime({ offset: true }).refine((value) => Date.parse(value) > now.getTime()),
       lat: z.number(),
       lng: z.number(),

@@ -12,7 +12,8 @@
 -- Manual rollback:
 --   revoke select on public.upcoming_events from authenticated;
 --   revoke select, insert on public.events from authenticated;
---   revoke select, update on public.profiles from authenticated;
+--   revoke select, update on public.profiles from authenticated;  -- ONLY when also rolling back F-01:
+--   hosted has no default grants, so this line alone breaks profiles for every signed-in user.
 
 grant select, update on public.profiles to authenticated;
 grant select, insert on public.events to authenticated;

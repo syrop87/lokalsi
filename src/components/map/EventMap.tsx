@@ -78,7 +78,9 @@ export default function EventMap({ initialEvents }: EventMapProps) {
 
       {create.status === "placing" && (
         <div className="bg-background absolute inset-x-2 top-2 z-[1000] flex items-center justify-between gap-3 rounded-lg border px-4 py-2 shadow-lg">
-          <span className="text-sm">Dotknij mapy, aby wskazać miejsce</span>
+          <span className={cn("text-sm", create.formError && "text-destructive")} role="status">
+            {create.formError ?? "Dotknij mapy, aby wskazać miejsce"}
+          </span>
           <Button type="button" variant="outline" size="sm" onClick={create.cancel}>
             Anuluj
           </Button>

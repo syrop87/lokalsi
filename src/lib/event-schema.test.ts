@@ -1,6 +1,28 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, it, expect } from "vitest";
 
-import { parseCreateEvent } from "@/lib/event-schema";
+import { DESCRIPTION_MAX_LENGTH, TITLE_MAX_LENGTH, parseCreateEvent } from "@/lib/event-schema";
+
+const MIGRATIONS_DIR = join(process.cwd(), "supabase", "migrations");
+
+// Reads the max length of a column's char_length check straight from the hardening migration SQL.
+function migrationMaxLength(column: string): number {
+  const file = readdirSync(MIGRATIONS_DIR).find((name) => name.endsWith("_events_hardening.sql"));
+  if (!file) throw new Error("no *_events_hardening.sql migration found");
+  const sql = readFileSync(join(MIGRATIONS_DIR, file), "utf8");
+  const match = new RegExp(`char_length\\(${column}\\)\\s*<=\\s*(\\d+)`, "i").exec(sql);
+  if (!match) throw new Error(`char_length check for ${column} not found in the hardening migration`);
+  return Number(match[1]);
+}
+
+describe("length limits", () => {
+  it("match the database check constraints", () => {
+    expect(migrationMaxLength("title")).toBe(TITLE_MAX_LENGTH);
+    expect(migrationMaxLength("description")).toBe(DESCRIPTION_MAX_LENGTH);
+  });
+});
 
 const NOW = new Date("2026-12-04T12:00:00Z");
 

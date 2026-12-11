@@ -13,7 +13,10 @@ const supabase = createClient(Astro.request.headers, Astro.cookies);
 if (supabase) {
   try {
     events = await listUpcomingEvents(supabase);
-  } catch {
+  } catch (error) {
+    // The user sees a notice; the cause must still reach the Worker logs.
+    // eslint-disable-next-line no-console
+    console.error("listUpcomingEvents failed", error);
     loadFailed = true;
   }
 } else {
