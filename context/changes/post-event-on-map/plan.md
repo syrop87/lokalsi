@@ -669,36 +669,36 @@ This change adds a table and a view, with no data migration. Rollback is the man
 
 #### Automated
 
-- [x] 4.1 Build passes: `npm run build`
-- [x] 4.2 Type checking passes: `npx astro check`
-- [x] 4.3 Linting passes: `npm run lint`
-- [x] 4.4 Unit tests still pass: `npm test`
-- [x] 4.5 Smoke test still passes: `npm run smoke:local`
+- [x] 4.1 Build passes: `npm run build` — 0ca5b1f
+- [x] 4.2 Type checking passes: `npx astro check` — 0ca5b1f
+- [x] 4.3 Linting passes: `npm run lint` — 0ca5b1f
+- [x] 4.4 Unit tests still pass: `npm test` — 0ca5b1f
+- [x] 4.5 Smoke test still passes: `npm run smoke:local` — 0ca5b1f
 
 #### Manual
 
-- [x] 4.6 On a phone-sized viewport, the map fills the screen under the header, the user cannot pan or zoom far outside Włochy, and the OSM attribution is visible
-- [x] 4.7 Events created by the Phase 3 smoke run show as pins; tapping one opens a popup with the title, Polish date and Polish tag labels
-- [x] 4.8 An event dated earlier today still shows; one dated yesterday doesn't
-- [x] 4.9 Wyloguj still signs out
+- [x] 4.6 On a phone-sized viewport, the map fills the screen under the header, the user cannot pan or zoom far outside Włochy, and the OSM attribution is visible — 0ca5b1f
+- [x] 4.7 Events created by the Phase 3 smoke run show as pins; tapping one opens a popup with the title, Polish date and Polish tag labels — 0ca5b1f
+- [x] 4.8 An event dated earlier today still shows; one dated yesterday doesn't — 0ca5b1f
+- [x] 4.9 Wyloguj still signs out — 0ca5b1f
 
 ### Phase 5: Create flow
 
 #### Automated
 
-- [ ] 5.1 Build passes: `npm run build`
-- [ ] 5.2 Type checking passes: `npx astro check`
-- [ ] 5.3 Linting passes: `npm run lint`
-- [ ] 5.4 Unit tests still pass: `npm test`
-- [ ] 5.5 Smoke test still passes: `npm run smoke:local`
+- [x] 5.1 Build passes: `npm run build`
+- [x] 5.2 Type checking passes: `npx astro check`
+- [x] 5.3 Linting passes: `npm run lint`
+- [x] 5.4 Unit tests still pass: `npm test`
+- [x] 5.5 Smoke test still passes: `npm run smoke:local`
 
 #### Manual
 
-- [ ] 5.6 On a real phone (Chrome Android or Safari iOS) against local dev, the user can place a pin, fill the form with the keyboard open, save, and see the new pin with its popup, all without a reload
-- [ ] 5.7 Submitting with no tags, an empty title or a past date shows the Polish field error and keeps the typed values
-- [ ] 5.8 The bottom sheet always renders above the map's zoom controls and attribution
-- [ ] 5.9 With the computer's time zone set to a non-Polish zone (e.g. London), an event entered for 18:00 shows 18:00 in its popup
-- [ ] 5.10 A second user, in another browser, sees the new event after a refresh
+- [x] 5.6 On a real phone (Chrome Android or Safari iOS) against local dev, the user can place a pin, fill the form with the keyboard open, save, and see the new pin with its popup, all without a reload
+- [x] 5.7 Submitting with no tags, an empty title or a past date shows the Polish field error and keeps the typed values
+- [x] 5.8 The bottom sheet always renders above the map's zoom controls and attribution
+- [x] 5.9 With the computer's time zone set to a non-Polish zone (e.g. London), an event entered for 18:00 shows 18:00 in its popup
+- [x] 5.10 A second user, in another browser, sees the new event after a refresh
 
 ### Phase 6: Go live
 

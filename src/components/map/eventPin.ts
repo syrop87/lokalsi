@@ -9,3 +9,11 @@ export const eventPinIcon = L.divIcon({
   iconAnchor: [14, 28],
   popupAnchor: [0, -28],
 });
+
+// The not-yet-saved pin placed during the create flow (styles under `.event-pin--draft`).
+export const draftPinIcon = L.divIcon({
+  className: "event-pin event-pin--draft",
+  html: '<span class="event-pin__dot"></span>',
+  iconSize: [28, 28],
+  iconAnchor: [14, 28],
+});
