@@ -1,7 +1,9 @@
-// RLS check: proves the author-only rules on public.profiles with two real users.
+// RLS check: proves the access rules on public.profiles and public.events (plus the
+// "upcoming" cut-off of public.upcoming_events) with two real users and an anonymous visitor.
 // Zero dependencies on purpose. Works against local, CI and hosted Supabase:
 //   SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_KEY=<anon key> node scripts/rls-check.mjs
-// Hosted runs leave two `rls-check-*` users in auth: delete them from the Supabase console afterwards.
+// Hosted runs leave two `rls-check-*` users in auth, plus the test events they created:
+// delete the users from the Supabase console afterwards; their events go with them (on delete cascade).
 
 import { randomUUID } from "node:crypto";
 
@@ -33,8 +35,8 @@ async function signUp(label) {
 }
 
 // token = undefined means an anonymous request (anon key only).
-async function profiles(token, query, { method = "GET", body } = {}) {
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/profiles${query}`, {
+async function rest(table, token, query, { method = "GET", body } = {}) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}${query}`, {
     method,
     headers: {
       apikey: SUPABASE_KEY,
@@ -47,6 +49,49 @@ async function profiles(token, query, { method = "GET", body } = {}) {
   const text = await response.text();
   const json = text ? JSON.parse(text) : null;
   return { status: response.status, ok: response.ok, json, rows: Array.isArray(json) ? json : [] };
+}
+
+const profiles = (...args) => rest("profiles", ...args);
+const events = (...args) => rest("events", ...args);
+const upcomingEvents = (...args) => rest("upcoming_events", ...args);
+
+// Today's 00:00 in Warsaw as an exact instant, computed here with Intl, independently of the
+// view's SQL. Polish DST changes happen at 02:00/03:00, never at midnight, so the offset taken
+// at UTC midnight of the Warsaw date is the offset in force at Warsaw midnight.
+function warsawMidnightToday(now = new Date()) {
+  const parts = (date) =>
+    Object.fromEntries(
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Warsaw",
+        hourCycle: "h23",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+        .formatToParts(date)
+        .map((p) => [p.type, Number(p.value)]),
+    );
+  const today = parts(now);
+  const utcMidnight = Date.UTC(today.year, today.month - 1, today.day);
+  const wall = parts(new Date(utcMidnight));
+  const offsetMs = Date.UTC(wall.year, wall.month - 1, wall.day, wall.hour, wall.minute) - utcMidnight;
+  return new Date(utcMidnight - offsetMs);
+}
+
+const HOUR = 60 * 60 * 1000;
+
+function eventBody(overrides = {}) {
+  return {
+    title: `rls-check ${stamp}`,
+    description: "Wydarzenie testowe rls-check.",
+    starts_at: new Date(Date.now() + 7 * 24 * HOUR).toISOString(),
+    lat: 52.19,
+    lng: 20.93,
+    tags: ["bieganie"],
+    ...overrides,
+  };
 }
 
 function expect(condition, message) {
@@ -116,6 +161,104 @@ step("an anonymous visitor sees and changes nothing", async () => {
   expect(!read.ok || read.rows.length === 0, `anonymous read leaked rows: ${JSON.stringify(read.json)}`);
   const write = await profiles(undefined, `?id=eq.${a.id}`, { method: "PATCH", body: { display_name: "anon" } });
   expect(!write.ok || write.rows.length === 0, `anonymous update changed rows: ${JSON.stringify(write.json)}`);
+});
+
+let eventA;
+let eventB;
+
+step("user A creates an event without author_id and becomes its author", async () => {
+  const res = await events(a.token, "", { method: "POST", body: eventBody() });
+  expect(
+    res.ok && res.rows.length === 1 && res.rows[0].author_id === a.id,
+    `own insert failed or author_id not defaulted: HTTP ${res.status} ${JSON.stringify(res.json)}`,
+  );
+  eventA = res.rows[0];
+});
+
+step("user A cannot create an event as user B", async () => {
+  const res = await events(a.token, "", { method: "POST", body: eventBody({ author_id: b.id }) });
+  expect(
+    !res.ok && res.json?.code === "42501",
+    `insert as someone else was not denied by policy: HTTP ${res.status} ${JSON.stringify(res.json)}`,
+  );
+});
+
+step("user B can read user A's event", async () => {
+  const res = await events(b.token, `?id=eq.${eventA.id}&select=id`);
+  expect(res.ok && res.rows.length === 1, `B cannot see A's event: ${JSON.stringify(res.json)}`);
+});
+
+step("nobody can update or delete events through the API", async () => {
+  const created = await events(b.token, "", { method: "POST", body: eventBody() });
+  expect(created.ok && created.rows.length === 1, `B's insert failed: ${JSON.stringify(created.json)}`);
+  eventB = created.rows[0];
+
+  for (const target of [eventA, eventB]) {
+    const update = await events(a.token, `?id=eq.${target.id}`, { method: "PATCH", body: { title: "hijacked" } });
+    expect(update.rows.length === 0, `A updated event ${target.id}: ${JSON.stringify(update.json)}`);
+    const del = await events(a.token, `?id=eq.${target.id}`, { method: "DELETE" });
+    expect(del.rows.length === 0, `A deleted event ${target.id}: ${JSON.stringify(del.json)}`);
+  }
+
+  const check = await events(a.token, `?id=in.(${eventA.id},${eventB.id})&select=id,title`);
+  expect(check.rows.length === 2, "an event disappeared");
+  expect(
+    check.rows.every((r) => r.title !== "hijacked"),
+    `an event was modified: ${JSON.stringify(check.rows)}`,
+  );
+});
+
+step("an unknown tag or an empty tag list is rejected by the check constraint", async () => {
+  const unknown = await events(a.token, "", { method: "POST", body: eventBody({ tags: ["curling"] }) });
+  expect(
+    !unknown.ok && unknown.json?.code === "23514",
+    `unknown tag accepted: HTTP ${unknown.status} ${JSON.stringify(unknown.json)}`,
+  );
+  const empty = await events(a.token, "", { method: "POST", body: eventBody({ tags: [] }) });
+  expect(
+    !empty.ok && empty.json?.code === "23514",
+    `empty tags accepted: HTTP ${empty.status} ${JSON.stringify(empty.json)}`,
+  );
+});
+
+step("upcoming_events cuts off at today's midnight in Warsaw", async () => {
+  const midnight = warsawMidnightToday().getTime();
+  const cases = [
+    { label: "48 h ago", startsAt: Date.now() - 48 * HOUR, upcoming: false },
+    { label: "yesterday 23:59 Warsaw", startsAt: midnight - 60 * 1000, upcoming: false },
+    { label: "today 00:01 Warsaw", startsAt: midnight + 60 * 1000, upcoming: true },
+    { label: "in 7 days", startsAt: Date.now() + 7 * 24 * HOUR, upcoming: true },
+  ];
+  for (const c of cases) {
+    const res = await events(a.token, "", {
+      method: "POST",
+      body: eventBody({ title: `rls-check ${stamp} ${c.label}`, starts_at: new Date(c.startsAt).toISOString() }),
+    });
+    expect(res.ok && res.rows.length === 1, `insert for "${c.label}" failed: ${JSON.stringify(res.json)}`);
+    c.id = res.rows[0].id;
+  }
+
+  const res = await upcomingEvents(a.token, `?id=in.(${cases.map((c) => c.id).join(",")})&select=id`);
+  expect(res.ok, `upcoming_events read failed: HTTP ${res.status} ${JSON.stringify(res.json)}`);
+  const ids = new Set(res.rows.map((r) => r.id));
+  for (const c of cases) {
+    expect(
+      ids.has(c.id) === c.upcoming,
+      `event "${c.label}" should ${c.upcoming ? "" : "not "}be upcoming (Warsaw midnight = ${new Date(midnight).toISOString()})`,
+    );
+  }
+});
+
+step("an anonymous visitor sees no events and cannot create one", async () => {
+  const read = await events(undefined, `?id=in.(${eventA.id},${eventB.id})&select=id`);
+  expect(!read.ok || read.rows.length === 0, `anonymous events read leaked rows: ${JSON.stringify(read.json)}`);
+  const upcoming = await upcomingEvents(undefined, `?id=in.(${eventA.id},${eventB.id})&select=id`);
+  expect(
+    !upcoming.ok || upcoming.rows.length === 0,
+    `anonymous upcoming_events read leaked rows: ${JSON.stringify(upcoming.json)}`,
+  );
+  const write = await events(undefined, "", { method: "POST", body: eventBody({ author_id: a.id }) });
+  expect(!write.ok, `anonymous insert was accepted: ${JSON.stringify(write.json)}`);
 });
 
 for (const [name, fn] of steps) {

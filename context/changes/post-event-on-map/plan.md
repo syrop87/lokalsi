@@ -626,14 +626,14 @@ This change adds a table and a view, with no data migration. Rollback is the man
 
 #### Automated
 
-- [ ] 1.1 Red first: before the migration exists, `npm run rls-check` against local Supabase fails on the new events steps
-- [ ] 1.2 Migration applies on a fresh local Supabase: `npx supabase db reset`
-- [ ] 1.3 RLS check passes against local Supabase: `npm run rls-check`
-- [ ] 1.4 Linting passes: `npm run lint`
+- [x] 1.1 Red first: before the migration exists, `npm run rls-check` against local Supabase fails on the new events steps
+- [x] 1.2 Migration applies on a fresh local Supabase: `npx supabase db reset`
+- [x] 1.3 RLS check passes against local Supabase: `npm run rls-check`
+- [x] 1.4 Linting passes: `npm run lint`
 
 #### Manual
 
-- [ ] 1.5 In local Supabase Studio, `events` shows RLS enabled with exactly 2 policies, and `upcoming_events` exists
+- [x] 1.5 In local Supabase Studio, `events` shows RLS enabled with exactly 2 policies, and `upcoming_events` exists
 
 ### Phase 2: Domain logic (test-first, Vitest)
 
