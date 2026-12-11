@@ -653,34 +653,34 @@ This change adds a table and a view, with no data migration. Rollback is the man
 
 #### Automated
 
-- [x] 3.1 Red first: before the route exists, `npm run smoke:local` fails on the new events steps
-- [x] 3.2 Build passes: `npm run build`
-- [x] 3.3 Smoke test passes against local preview: `npm run smoke:local`
-- [x] 3.4 Unit tests still pass: `npm test`
-- [x] 3.5 Type checking passes: `npx astro check`
-- [x] 3.6 Linting passes: `npm run lint`
-- [x] 3.7 Test-plan §6.2 no longer contains "TBD"
+- [x] 3.1 Red first: before the route exists, `npm run smoke:local` fails on the new events steps — e2eb6af
+- [x] 3.2 Build passes: `npm run build` — e2eb6af
+- [x] 3.3 Smoke test passes against local preview: `npm run smoke:local` — e2eb6af
+- [x] 3.4 Unit tests still pass: `npm test` — e2eb6af
+- [x] 3.5 Type checking passes: `npx astro check` — e2eb6af
+- [x] 3.6 Linting passes: `npm run lint` — e2eb6af
+- [x] 3.7 Test-plan §6.2 no longer contains "TBD" — e2eb6af
 
 #### Manual
 
-- [x] 3.8 Signed in locally, the event created by the smoke run appears in Studio with the smoke user's `author_id` and the sent coordinates
+- [x] 3.8 Signed in locally, the event created by the smoke run appears in Studio with the smoke user's `author_id` and the sent coordinates — e2eb6af
 
 ### Phase 4: Map view
 
 #### Automated
 
-- [ ] 4.1 Build passes: `npm run build`
-- [ ] 4.2 Type checking passes: `npx astro check`
-- [ ] 4.3 Linting passes: `npm run lint`
-- [ ] 4.4 Unit tests still pass: `npm test`
-- [ ] 4.5 Smoke test still passes: `npm run smoke:local`
+- [x] 4.1 Build passes: `npm run build`
+- [x] 4.2 Type checking passes: `npx astro check`
+- [x] 4.3 Linting passes: `npm run lint`
+- [x] 4.4 Unit tests still pass: `npm test`
+- [x] 4.5 Smoke test still passes: `npm run smoke:local`
 
 #### Manual
 
-- [ ] 4.6 On a phone-sized viewport, the map fills the screen under the header, the user cannot pan or zoom far outside Włochy, and the OSM attribution is visible
-- [ ] 4.7 Events created by the Phase 3 smoke run show as pins; tapping one opens a popup with the title, Polish date and Polish tag labels
-- [ ] 4.8 An event dated earlier today still shows; one dated yesterday doesn't
-- [ ] 4.9 Wyloguj still signs out
+- [x] 4.6 On a phone-sized viewport, the map fills the screen under the header, the user cannot pan or zoom far outside Włochy, and the OSM attribution is visible
+- [x] 4.7 Events created by the Phase 3 smoke run show as pins; tapping one opens a popup with the title, Polish date and Polish tag labels
+- [x] 4.8 An event dated earlier today still shows; one dated yesterday doesn't
+- [x] 4.9 Wyloguj still signs out
 
 ### Phase 5: Create flow
 

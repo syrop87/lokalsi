@@ -122,3 +122,20 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Event map pin (Leaflet divIcon, see src/components/map/eventPin.ts). */
+.event-pin {
+  background: transparent;
+  border: none;
+}
+
+.event-pin__dot {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: oklch(0.55 0.22 264);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+  transform: rotate(-45deg);
+}
