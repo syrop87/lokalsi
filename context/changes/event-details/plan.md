@@ -413,24 +413,24 @@ The name gate adds one primary-key `profiles` lookup per signed-in, non-public r
 
 #### Automated
 
-- [x] 2.1 New Vitest cases fail before the modules exist (red run recorded)
-- [x] 2.2 Unit tests pass: `npm test`
-- [x] 2.3 Lint and types pass: `npm run lint` and `npx astro check`
+- [x] 2.1 New Vitest cases fail before the modules exist (red run recorded) — 6cc0615
+- [x] 2.2 Unit tests pass: `npm test` — 6cc0615
+- [x] 2.3 Lint and types pass: `npm run lint` and `npx astro check` — 6cc0615
 
 ### Phase 3: Name and return-to flow
 
 #### Automated
 
-- [ ] 3.1 Unit tests pass: `npm test`
-- [ ] 3.2 Lint, types and build pass: `npm run lint`, `npx astro check` and `npm run build`
-- [ ] 3.3 Smoke passes against local Supabase: `npm run smoke:local`, including the new steps
-- [ ] 3.4 `rls-check` still passes
+- [x] 3.1 Unit tests pass: `npm test`
+- [x] 3.2 Lint, types and build pass: `npm run lint`, `npx astro check` and `npm run build`
+- [x] 3.3 Smoke passes against local Supabase: `npm run smoke:local`, including the new steps
+- [x] 3.4 `rls-check` still passes
 
 #### Manual
 
-- [ ] 3.5 Signing up locally requires a name, and the name appears in Studio `profiles`
-- [ ] 3.6 A local account with `display_name` cleared in Studio is sent to `/profil/imie` on any page; after saving, it lands on the page it asked for
-- [ ] 3.7 Opening `/wydarzenia/<some-id>` while logged out, then signing in, lands back on that path
+- [x] 3.5 Signing up locally requires a name, and the name appears in Studio `profiles`
+- [x] 3.6 A local account with `display_name` cleared in Studio is sent to `/profil/imie` on any page; after saving, it lands on the page it asked for
+- [x] 3.7 Opening `/wydarzenia/<some-id>` while logged out, then signing in, lands back on that path
 
 ### Phase 4: Event details and shareable link
 

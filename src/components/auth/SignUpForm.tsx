@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { Mail, Lock, UserPlus } from "lucide-react";
+import { Mail, Lock, User, UserPlus } from "lucide-react";
 import { FormField } from "@/components/auth/FormField";
 import { PasswordToggle } from "@/components/auth/PasswordToggle";
 import { SubmitButton } from "@/components/auth/SubmitButton";
 import { ServerError } from "@/components/auth/ServerError";
+import { DISPLAY_NAME_MAX, parseDisplayName } from "@/lib/display-name";
 
 const MIN_PASSWORD_LENGTH = 6;
 
@@ -24,15 +25,28 @@ interface Props {
 }
 
 export default function SignUpForm({ serverError }: Props) {
+  const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string; confirmPassword?: string }>({});
+  const [errors, setErrors] = useState<{
+    displayName?: string;
+    email?: string;
+    password?: string;
+    confirmPassword?: string;
+  }>({});
 
   function validate() {
     const next: typeof errors = {};
+
+    if (!displayName.trim()) {
+      next.displayName = "Imię jest wymagane";
+    } else {
+      const name = parseDisplayName(displayName);
+      if (!name.ok) next.displayName = name.error;
+    }
 
     if (!email.trim()) {
       next.email = "E-mail jest wymagany";
@@ -73,6 +87,21 @@ export default function SignUpForm({ serverError }: Props) {
 
   return (
     <form method="POST" action="/api/auth/signup" className="space-y-4" onSubmit={handleSubmit} noValidate>
+      <FormField
+        id="displayName"
+        name="display_name"
+        label="Imię"
+        value={displayName}
+        onChange={(v) => {
+          setDisplayName(v);
+          clearError("displayName");
+        }}
+        placeholder={`Np. Ania (maks. ${DISPLAY_NAME_MAX} znaków)`}
+        error={errors.displayName}
+        hint={<p className="mt-1 text-xs text-blue-100/50">Sąsiedzi zobaczą je przy Twoich wydarzeniach.</p>}
+        icon={<User className="size-4" />}
+      />
+
       <FormField
         id="email"
         type="email"

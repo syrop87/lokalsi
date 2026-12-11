@@ -4,6 +4,9 @@
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4321";
 const email = `smoke-${Date.now()}@example.com`;
 const password = "Smoke-Test-Passw0rd!";
+const displayName = "Smoke Sąsiad";
+// Any well-formed id: only redirects to it are checked here, the page itself is not requested signed in.
+const eventPath = "/wydarzenia/00000000-0000-4000-8000-000000000000";
 const jar = new Map();
 
 // Safety guard: never sign up smoke users in a non-local Supabase by accident.
@@ -107,14 +110,34 @@ const steps = [
   ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["sample api route rejects anonymous user", () => request("/api/nonexistent-probe"), { status: 401 }],
   [
+    "event link remembers itself for after signin",
+    () => request(eventPath),
+    { status: 302, exactLocation: `/auth/signin?next=${encodeURIComponent(eventPath)}` },
+  ],
+  [
+    "signup rejects a missing name",
+    () => request("/api/auth/signup", { method: "POST", form: { email: `noname-${email}`, password } }),
+    { status: 302, location: "/auth/signup?error=" },
+  ],
+  [
     "signup creates account",
-    () => request("/api/auth/signup", { method: "POST", form: { email, password } }),
+    () => request("/api/auth/signup", { method: "POST", form: { email, password, display_name: displayName } }),
     { status: 302, location: "/auth/confirm-email" },
   ],
   [
     "signin rejects wrong password",
     () => request("/api/auth/signin", { method: "POST", form: { email, password: "wrong" } }),
     { status: 302, location: "/auth/signin?error=", error: "Nieprawidłowy e-mail lub hasło." },
+  ],
+  [
+    "signin ignores a next pointing to another site",
+    () => request("/api/auth/signin", { method: "POST", form: { email, password, next: "//evil.example" } }),
+    { status: 302, exactLocation: "/" },
+  ],
+  [
+    "signin returns to next",
+    () => request("/api/auth/signin", { method: "POST", form: { email, password, next: eventPath } }),
+    { status: 302, exactLocation: eventPath },
   ],
   [
     "signin accepts correct password",
@@ -157,6 +180,12 @@ const steps = [
     { status: 400, body: (b) => Boolean(b?.errors) },
   ],
   ["signed-in user bounces off signin page", () => request("/auth/signin"), { status: 302, location: "/" }],
+  [
+    "signed-in user on signin page goes to next",
+    () => request(`/auth/signin?next=${encodeURIComponent(eventPath)}`),
+    { status: 302, exactLocation: eventPath },
+  ],
+  ["named user is sent away from the name page", () => request("/profil/imie"), { status: 302, exactLocation: "/" }],
   ["home renders for signed-in user", () => request("/"), { status: 200 }],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, location: "/" }],
   ["home redirects after signout", () => request("/"), { status: 302, location: "/auth/signin" }],
@@ -170,12 +199,13 @@ for (const [name, run, expected] of steps) {
   const ok =
     actual.status === expected.status &&
     (expected.location === undefined || actual.location.startsWith(expected.location)) &&
+    (expected.exactLocation === undefined || actual.location === expected.exactLocation) &&
     (expected.error === undefined || actualError === expected.error) &&
     (expected.body === undefined || expected.body(actual.body));
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}  -> ${actual.status} ${actual.location}`);
   if (!ok) {
     failed++;
-    console.log(`      expected ${expected.status} ${expected.location ?? ""}`);
+    console.log(`      expected ${expected.status} ${expected.exactLocation ?? expected.location ?? ""}`);
     if (expected.error !== undefined)
       console.log(`      expected error "${expected.error}", got "${actualError ?? ""}"`);
     if (expected.body !== undefined) console.log(`      body check failed on ${JSON.stringify(actual.body)}`);

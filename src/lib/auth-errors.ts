@@ -1,5 +1,8 @@
+import { DISPLAY_NAME_MAX } from "@/lib/display-name";
+
 export const SUPABASE_NOT_CONFIGURED_MESSAGE = "Usługa logowania nie jest skonfigurowana.";
 export const INVALID_FORM_MESSAGE = "Wypełnij wszystkie pola.";
+export const INVALID_SIGNUP_FORM_MESSAGE = `Wypełnij wszystkie pola. Imię może mieć maks. ${DISPLAY_NAME_MAX} znaków i nie może zawierać znaku @.`;
 
 const GENERIC_MESSAGES = {
   signin: "Nie udało się zalogować. Spróbuj ponownie.",

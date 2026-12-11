@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 
-import { readCredentials } from "@/lib/auth-form";
+import { readCredentials, readSignIn, readSignUp } from "@/lib/auth-form";
+import { DISPLAY_NAME_MAX } from "@/lib/display-name";
 
 const ENDPOINT = "http://localhost/api/auth/signin";
 
@@ -70,5 +71,80 @@ describe("readCredentials", () => {
     const body = new URLSearchParams({ email: "   ", password: "sekret123" });
 
     await expect(readCredentials(post(body))).resolves.toBeNull();
+  });
+});
+
+const SIGNUP_ENDPOINT = "http://localhost/api/auth/signup";
+
+function postSignUp(fields: Record<string, string>): Request {
+  return new Request(SIGNUP_ENDPOINT, { method: "POST", body: new URLSearchParams(fields) });
+}
+
+describe("readSignUp", () => {
+  const credentials = { email: "jan@example.com", password: "sekret123" };
+
+  it("returns credentials and the trimmed display name", async () => {
+    await expect(readSignUp(postSignUp({ ...credentials, display_name: "  Ania  " }))).resolves.toEqual({
+      ...credentials,
+      displayName: "Ania",
+    });
+  });
+
+  it("returns null when the display name is missing", async () => {
+    await expect(readSignUp(postSignUp(credentials))).resolves.toBeNull();
+  });
+
+  it("returns null when the display name is blank", async () => {
+    await expect(readSignUp(postSignUp({ ...credentials, display_name: "   " }))).resolves.toBeNull();
+  });
+
+  it("returns null when the display name contains @", async () => {
+    await expect(readSignUp(postSignUp({ ...credentials, display_name: "ania@x.pl" }))).resolves.toBeNull();
+  });
+
+  it("returns null when the display name is too long", async () => {
+    await expect(
+      readSignUp(postSignUp({ ...credentials, display_name: "a".repeat(DISPLAY_NAME_MAX + 1) })),
+    ).resolves.toBeNull();
+  });
+
+  it("returns null when a credential is missing even with a valid name", async () => {
+    await expect(readSignUp(postSignUp({ email: "jan@example.com", display_name: "Ania" }))).resolves.toBeNull();
+  });
+
+  it("returns null when the body is JSON, not a form", async () => {
+    const request = new Request(SIGNUP_ENDPOINT, {
+      method: "POST",
+      body: JSON.stringify({ ...credentials, display_name: "Ania" }),
+      headers: { "Content-Type": "application/json" },
+    });
+
+    await expect(readSignUp(request)).resolves.toBeNull();
+  });
+});
+
+describe("readSignIn", () => {
+  const credentials = { email: "jan@example.com", password: "sekret123" };
+
+  it("returns credentials and a safe next path", async () => {
+    const body = new URLSearchParams({ ...credentials, next: "/wydarzenia/abc" });
+
+    await expect(readSignIn(post(body))).resolves.toEqual({ credentials, next: "/wydarzenia/abc" });
+  });
+
+  it("falls back to / when next is missing", async () => {
+    await expect(readSignIn(post(new URLSearchParams(credentials)))).resolves.toEqual({ credentials, next: "/" });
+  });
+
+  it("falls back to / when next points to another site", async () => {
+    const body = new URLSearchParams({ ...credentials, next: "//evil.example" });
+
+    await expect(readSignIn(post(body))).resolves.toEqual({ credentials, next: "/" });
+  });
+
+  it("keeps next when credentials are missing", async () => {
+    const body = new URLSearchParams({ email: "jan@example.com", next: "/wydarzenia/abc" });
+
+    await expect(readSignIn(post(body))).resolves.toEqual({ credentials: null, next: "/wydarzenia/abc" });
   });
 });
