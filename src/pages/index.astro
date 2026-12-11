@@ -1,27 +1,53 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import EventMap from "@/components/map/EventMap";
+import { createClient } from "@/lib/supabase";
+import { listUpcomingEvents } from "@/lib/services/events";
+import type { EventDTO } from "@/types";
 
 const { user } = Astro.locals;
+
+let events: EventDTO[] = [];
+let loadFailed = false;
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+if (supabase) {
+  try {
+    events = await listUpcomingEvents(supabase);
+  } catch (error) {
+    // The user sees a notice; the cause must still reach the Worker logs.
+    // eslint-disable-next-line no-console
+    console.error("listUpcomingEvents failed", error);
+    loadFailed = true;
+  }
+} else {
+  loadFailed = true;
+}
 ---
 
 <Layout title="Lokalsi">
-  <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
-    <div class="rounded-2xl border border-white/10 bg-white/10 p-8 text-center text-white backdrop-blur-xl">
-      <h1 class="mb-4 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
-        Lokalsi
-      </h1>
-      <p class="text-blue-100/80">Mapa Twojej okolicy już wkrótce.</p>
-      <p class="mt-2 text-sm text-blue-100/50">
-        Zalogowano jako <span class="font-semibold text-white">{user?.email}</span>
+  <div class="flex h-full flex-col">
+    <header class="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-2">
+      <span class="text-lg font-bold">Lokalsi</span>
+      <div class="flex min-w-0 items-center gap-3">
+        <span class="truncate text-sm text-muted-foreground">{user?.email}</span>
+        <form method="POST" action="/api/auth/signout">
+          <button type="submit" class="rounded-lg border px-3 py-1 text-sm transition-colors hover:bg-accent">
+            Wyloguj
+          </button>
+        </form>
+      </div>
+    </header>
+    {loadFailed && (
+      <p role="alert" class="shrink-0 bg-destructive/10 px-4 py-1 text-sm text-destructive">
+        Nie udało się wczytać wydarzeń.
       </p>
-      <form method="POST" action="/api/auth/signout" class="mt-6">
-        <button
-          type="submit"
-          class="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm transition-colors hover:bg-white/20"
-        >
-          Wyloguj
-        </button>
-      </form>
-    </div>
+    )}
+    <main class="min-h-0 flex-1">
+      <EventMap client:only="react" initialEvents={events}>
+        <p slot="fallback" class="flex h-full items-center justify-center text-sm text-muted-foreground">
+          Ładowanie mapy…
+        </p>
+      </EventMap>
+    </main>
   </div>
 </Layout>

@@ -65,6 +65,44 @@ async function request(path, { method = "GET", form } = {}) {
   return { status: response.status, location: response.headers.get("location") ?? "" };
 }
 
+// JSON variant for API routes: same cookie jar. `raw` sends a body verbatim (e.g. malformed JSON).
+async function requestJson(path, { method = "POST", json, raw } = {}) {
+  const response = await fetch(BASE_URL + path, {
+    method,
+    redirect: "manual",
+    headers: { Cookie: cookieHeader(), Origin: BASE_URL, "Content-Type": "application/json" },
+    body: raw ?? JSON.stringify(json),
+  });
+  storeCookies(response);
+  let body = null;
+  try {
+    body = await response.json();
+  } catch {
+    // empty or non-JSON body (e.g. the middleware's 401)
+  }
+  return { status: response.status, location: response.headers.get("location") ?? "", body };
+}
+
+// A whole second, 7 days ahead, written with an explicit +01:00 offset (not "Z"), so the server
+// must honour the offset to read it back as the same instant.
+function isoWithOffset(ms, offsetMinutes) {
+  const shifted = new Date(Math.floor(ms / 1000) * 1000 + offsetMinutes * 60_000).toISOString().slice(0, 19);
+  const sign = offsetMinutes >= 0 ? "+" : "-";
+  const abs = Math.abs(offsetMinutes);
+  return `${shifted}${sign}${String(Math.floor(abs / 60)).padStart(2, "0")}:${String(abs % 60).padStart(2, "0")}`;
+}
+
+const validEvent = {
+  title: "Smoke: poranne bieganie",
+  description: "Zdarzenie testowe ze skryptu smoke.",
+  startsAt: isoWithOffset(Date.now() + 7 * 24 * 3600_000, 60),
+  lat: 52.19,
+  lng: 20.93,
+  tags: ["bieganie", "joga"],
+};
+
+const sameArray = (a, b) => Array.isArray(a) && a.length === b.length && a.every((v, i) => v === b[i]);
+
 const steps = [
   ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["sample api route rejects anonymous user", () => request("/api/nonexistent-probe"), { status: 401 }],
@@ -83,10 +121,46 @@ const steps = [
     () => request("/api/auth/signin", { method: "POST", form: { email, password } }),
     { status: 302, location: "/" },
   ],
+  [
+    "events api stores exactly what was sent",
+    () => requestJson("/api/events", { json: validEvent }),
+    {
+      status: 201,
+      body: (b) =>
+        b?.lat === validEvent.lat &&
+        b?.lng === validEvent.lng &&
+        sameArray(b?.tags, validEvent.tags) &&
+        Date.parse(b?.startsAt) === Date.parse(validEvent.startsAt) &&
+        typeof b?.authorId === "string" &&
+        b.authorId.length > 0,
+    },
+  ],
+  [
+    "events api rejects a location outside Włochy",
+    () => requestJson("/api/events", { json: { ...validEvent, lat: 50.06, lng: 19.94 } }),
+    { status: 400, body: (b) => Boolean(b?.errors?.location) },
+  ],
+  [
+    "events api rejects a start time in the past",
+    () =>
+      requestJson("/api/events", { json: { ...validEvent, startsAt: new Date(Date.now() - 3600_000).toISOString() } }),
+    { status: 400, body: (b) => Boolean(b?.errors?.startsAt) },
+  ],
+  [
+    "events api rejects an empty tag list",
+    () => requestJson("/api/events", { json: { ...validEvent, tags: [] } }),
+    { status: 400, body: (b) => Boolean(b?.errors?.tags) },
+  ],
+  [
+    "events api rejects malformed JSON",
+    () => requestJson("/api/events", { raw: "{not json" }),
+    { status: 400, body: (b) => Boolean(b?.errors) },
+  ],
   ["signed-in user bounces off signin page", () => request("/auth/signin"), { status: 302, location: "/" }],
   ["home renders for signed-in user", () => request("/"), { status: 200 }],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, location: "/" }],
   ["home redirects after signout", () => request("/"), { status: 302, location: "/auth/signin" }],
+  ["events api rejects anonymous user", () => requestJson("/api/events", { json: validEvent }), { status: 401 }],
 ];
 
 let failed = 0;
@@ -96,13 +170,15 @@ for (const [name, run, expected] of steps) {
   const ok =
     actual.status === expected.status &&
     (expected.location === undefined || actual.location.startsWith(expected.location)) &&
-    (expected.error === undefined || actualError === expected.error);
+    (expected.error === undefined || actualError === expected.error) &&
+    (expected.body === undefined || expected.body(actual.body));
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}  -> ${actual.status} ${actual.location}`);
   if (!ok) {
     failed++;
     console.log(`      expected ${expected.status} ${expected.location ?? ""}`);
     if (expected.error !== undefined)
       console.log(`      expected error "${expected.error}", got "${actualError ?? ""}"`);
+    if (expected.body !== undefined) console.log(`      body check failed on ${JSON.stringify(actual.body)}`);
   }
 }
 
