@@ -183,6 +183,10 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 | S-06       | recommended-pins          | Distinct pins for hobby-matching events                 | no                    | Needs S-02                                 |
 | S-07       | cancel-event-with-message | Author cancels event with a message                     | no                    | Needs S-05                                 |
 
+## Known Issues
+
+- **Desktop: popups of pins near the top edge of the map are cut off** (found 2026-12-11, after S-04). On desktop, a pin in the upper part of the map opens a popup that does not fit; dragging the map down to reveal it snaps back. Likely cause: `src/components/map/EventMap.tsx` sets `maxBounds={MAX_BOUNDS}` with `maxBoundsViscosity={1}`, so neither dragging nor Leaflet's popup auto-pan can move past the Włochy bounds. Options: pad the bounds (at least on the top side), lower the viscosity, or open the popup below the pin. Check that the phone layout and the details sheet still behave. Not tied to a roadmap item; open it as a small fix change (e.g. `/10x-new map-popup-clipping` on `feat/map-popup-clipping`).
+
 ## Open Roadmap Questions
 
 1. ~~**Which specific neighbourhood does the first version serve?**~~ — Resolved 2026-12-04: Warszawa – Włochy (user decision; archived S-03 `research.md` §1).
