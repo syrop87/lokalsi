@@ -508,9 +508,9 @@ The name gate adds one primary-key `profiles` lookup per signed-in, non-public r
 
 #### Manual
 
-- [x] 5.1 `supabase db push` applies `20261211140000_event_authors.sql` on hosted without errors
-- [x] 5.2 Hosted SQL check: no `auth.users` row lacks a `profiles` row
-- [x] 5.3 Deploy from `main` succeeds, and the live site loads
+- [x] 5.1 `supabase db push` applies `20261211140000_event_authors.sql` on hosted without errors — 9bdf56d
+- [x] 5.2 Hosted SQL check: no `auth.users` row lacks a `profiles` row — 9bdf56d
+- [x] 5.3 Deploy from `main` succeeds, and the live site loads — 9bdf56d
 - [ ] 5.4 On a phone: an existing account is sent to `/profil/imie`; after saving a name, it returns to the map, and its events show that name
 - [ ] 5.5 On a phone: a pin shows the creator, "Szczegóły" opens the sheet, and a copied `/wydarzenia/<id>` link opened logged out leads through sign-in back to the event
 
@@ -518,11 +518,11 @@ The name gate adds one primary-key `profiles` lookup per signed-in, non-public r
 
 #### Automated
 
-- [x] 6.1 Unit tests pass: `npm test`
-- [x] 6.2 Lint, types and build pass: `npm run lint`, `npx astro check` and `npm run build`
-- [x] 6.3 Smoke passes against local Supabase: `npm run smoke:local`
+- [x] 6.1 Unit tests pass: `npm test` — 9bdf56d
+- [x] 6.2 Lint, types and build pass: `npm run lint`, `npx astro check` and `npm run build` — 9bdf56d
+- [x] 6.3 Smoke passes against local Supabase: `npm run smoke:local` — 9bdf56d
 
 #### Manual
 
 - [ ] 6.4 On a phone (live site), "Udostępnij" opens the system share sheet with the event's `/wydarzenia/<id>` link, and the shared link opens the event for another account
-- [x] 6.5 On a desktop browser, "Udostępnij" copies the link and shows "Skopiowano link"
+- [x] 6.5 On a desktop browser, "Udostępnij" copies the link and shows "Skopiowano link" — 9bdf56d
