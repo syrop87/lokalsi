@@ -41,10 +41,10 @@ A person new to an area has no way to reach neighbours they don't know yet, so t
 | ---- | -------------------------- | --------------------------------------------------------------------------- | ------------- | ----------------------- | -------- |
 | F-01 | rls-verification-baseline  | (foundation) author-only data access rules proven on a first table          | —             | Access Control, FR-007  | done     |
 | S-01 | login-wall-polish          | sign up, stay logged in, log out, and see nothing without login, in Polish  | —             | FR-001, FR-002          | done     |
-| S-03 | post-event-on-map          | post an event with a map pin and see it on the neighbourhood map            | S-01, F-01    | FR-004, FR-006, FR-014  | done |
-| S-04 | event-details              | open a pin and see the event's details and who created it                   | S-03          | FR-005, US-01           | proposed |
+| S-03 | post-event-on-map          | post an event with a map pin and see it on the neighbourhood map            | S-01, F-01    | FR-004, FR-006, FR-014  | done     |
+| S-04 | event-details              | open a pin and see the event's details and who created it                   | S-03          | FR-005, US-01           | ready    |
 | S-05 | join-event                 | join and leave a neighbour's event and see who has joined                   | S-04          | FR-008, FR-009, FR-010, US-01 | proposed |
-| S-02 | profile-hobbies            | write a self-description and choose hobbies in my profile                   | S-01, F-01    | FR-003, FR-013          | blocked  |
+| S-02 | profile-hobbies            | write a self-description and choose hobbies in my profile                   | S-01, F-01    | FR-003, FR-013          | ready    |
 | S-06 | recommended-pins           | see events matching my hobbies as distinct pins on the map                  | S-02, S-03    | FR-015, US-01           | proposed |
 | S-07 | cancel-event-with-message  | cancel my own event with a message that joiners still see until its date    | S-05          | FR-007, US-01           | proposed |
 
@@ -106,10 +106,7 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 - **Prerequisites:** S-01, F-01
 - **Parallel with:** S-02
 - **Blockers:** —
-- **Unknowns:**
-  - Which neighbourhood does v1 serve (sets the map area)? — Owner: user. Block: yes.
-  - What is on the fixed tag list? — Owner: user. Block: yes.
-  - Which map provider? — Owner: user. Block: no.
+- **Unknowns:** — (resolved 2026-12-04: Warszawa – Włochy; 15 hobby tags + `inne`; Leaflet + OSM tiles — see the archived `research.md`)
 - **Risk:** The map is the costliest piece for a first web project, so it goes in the first event slice; it surfaces the biggest learning cost early.
 - **Status:** done
 
@@ -123,7 +120,7 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Thin slice on top of S-03; split out so the map slice stays one primary action.
-- **Status:** proposed
+- **Status:** ready
 
 ### S-05: Join an event
 
@@ -145,10 +142,9 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 - **Prerequisites:** S-01, F-01
 - **Parallel with:** S-03, S-04, S-05
 - **Blockers:** —
-- **Unknowns:**
-  - What is on the fixed tag list? — Owner: user. Block: yes.
-- **Risk:** Off the north-star path, so sequenced after it; the participant list in S-05 shows names only until this lands.
-- **Status:** blocked
+- **Unknowns:** — (tag list resolved 2026-12-04: the 15 hobby slugs in `src/lib/tags.ts` `HOBBY_TAG_SLUGS`, shared with events)
+- **Risk:** Off the north-star path, so sequenced after it; the participant list in S-05 shows names only until this lands. Existing accounts have no `profiles` row (the trigger only covers sign-ups after F-01's migration reached hosted on 2026-12-11), so this slice needs a backfill.
+- **Status:** ready
 
 ### S-06: Recommended pins
 
@@ -178,23 +174,23 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 
 | Roadmap ID | Change ID                 | Suggested issue title                                   | Ready for `/10x-plan` | Notes                                      |
 | ---------- | ------------------------- | ------------------------------------------------------- | --------------------- | ------------------------------------------ |
-| F-01       | rls-verification-baseline | Prove migrations and author-only access rules           | yes                   | Run `/10x-plan rls-verification-baseline`  |
-| S-01       | login-wall-polish         | Whole-site login wall with Polish interface             | yes                   | Run `/10x-plan login-wall-polish`          |
-| S-03       | post-event-on-map         | Post an event with a map pin                            | no                    | Resolve neighbourhood and tag list first   |
-| S-04       | event-details             | Event details with creator                              | no                    | Needs S-03                                 |
+| F-01       | rls-verification-baseline | Prove migrations and author-only access rules           | done                  | Archived 2026-11-27                        |
+| S-01       | login-wall-polish         | Whole-site login wall with Polish interface             | done                  | Archived 2026-11-27                        |
+| S-03       | post-event-on-map         | Post an event with a map pin                            | done                  | Archived 2026-12-11                        |
+| S-04       | event-details             | Event details with creator                              | yes                   | Run `/10x-plan event-details` (north star) |
 | S-05       | join-event                | Join/leave an event and list participants               | no                    | Needs S-04                                 |
-| S-02       | profile-hobbies           | Profile self-description and hobbies                    | no                    | Resolve tag list first                     |
-| S-06       | recommended-pins          | Distinct pins for hobby-matching events                 | no                    | Needs S-02, S-03                           |
+| S-02       | profile-hobbies           | Profile self-description and hobbies                    | yes                   | Run `/10x-plan profile-hobbies`; backfill profiles |
+| S-06       | recommended-pins          | Distinct pins for hobby-matching events                 | no                    | Needs S-02                                 |
 | S-07       | cancel-event-with-message | Author cancels event with a message                     | no                    | Needs S-05                                 |
 
 ## Open Roadmap Questions
 
-1. **Which specific neighbourhood does the first version serve?** — Owner: user. Block: S-03.
-2. **What exactly is on the fixed list of tags?** — Owner: user. Block: S-02, S-03.
+1. ~~**Which specific neighbourhood does the first version serve?**~~ — Resolved 2026-12-04: Warszawa – Włochy (user decision; archived S-03 `research.md` §1).
+2. ~~**What exactly is on the fixed list of tags?**~~ — Resolved 2026-12-04: 15 hobby tags + `inne` for events (user decision; `src/lib/tags.ts`).
 3. **Within how many days is a user's account and data removed on request?** 30 days was offered as an example. — Owner: user. Block: roadmap-wide (no slice implements removal; admin does it by hand in v1).
 4. **Are chat or comments on events wanted later?** — Owner: user. Block: none (v1 not affected).
 5. **What are the expected request volume and data volume?** Only `users: medium` was captured. — Owner: user. Block: none.
-6. **Which map provider?** — Owner: user. Block: S-03 planning (decision, not blocking).
+6. ~~**Which map provider?**~~ — Resolved: Leaflet 1.9.4 + react-leaflet 5.0.0 with OSM standard tiles (accepted in the S-03 plan).
 
 ## Parked
 
@@ -209,4 +205,4 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 
 - **F-01: (foundation) a migration workflow is proven against the hosted database, and a repeatable two-user check shows that only an author can change their own row** — Archived 2026-11-27 → `context/archive/2026-11-20-rls-verification-baseline/`. Lesson: —. Note: archived with hosted-project proof (plan rows 3.3–3.6: `supabase db push`, hosted `rls-check`, test-user cleanup, anon REST check) not ticked; see the archived `runbook.md`. Hosted proof completed 2026-12-11 during S-03 (`post-event-on-map` Phase 6): the profiles migration was pushed to hosted, and hosted `rls-check` passed, including profiles and the anonymous checks. The hosted `rls-check-*` test users (and their test events) were deleted on 2026-12-11.
 - **S-01: user can sign up, stay logged in across visits, log out, and sees nothing but sign-up/login until logged in, with interface text in Polish** — Archived 2026-11-27 → `context/archive/2026-11-27-login-wall-polish/`. Lesson: —.
-- **S-03: user can post an event with title, description, date/time, tags and a pin on the neighbourhood map, and see upcoming events as pins.** — Archived 2026-12-11 → `context/archive/2026-12-04-post-event-on-map/`. Lesson: —.
+- **S-03: user can post an event with title, description, date/time, tags and a pin on the neighbourhood map, and see upcoming events as pins** — Archived 2026-12-11 → `context/archive/2026-12-04-post-event-on-map/`. Lesson: "Set table privileges explicitly in every migration" (`context/foundation/lessons.md`).
