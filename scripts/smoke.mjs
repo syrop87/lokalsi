@@ -1,12 +1,16 @@
 // Smoke test: proves the built app, the Cloudflare adapter and the Supabase auth flow still work together.
 // Zero dependencies on purpose. Run against a live server: BASE_URL=http://localhost:4321 node scripts/smoke.mjs
 
+import { randomUUID } from "node:crypto";
+
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4321";
 const email = `smoke-${Date.now()}@example.com`;
 const password = "Smoke-Test-Passw0rd!";
 const displayName = "Smoke Sąsiad";
-// Any well-formed id: only redirects to it are checked here, the page itself is not requested signed in.
+// Any well-formed id: only redirects to it are checked with this path (Location headers, never the page).
 const eventPath = "/wydarzenia/00000000-0000-4000-8000-000000000000";
+// The exact key set of EventDTO (src/types.ts): nothing else about the creator may leak into the payload.
+const EVENT_DTO_KEYS = ["authorId", "authorName", "description", "id", "lat", "lng", "startsAt", "tags", "title"];
 const jar = new Map();
 
 // Safety guard: never sign up smoke users in a non-local Supabase by accident.
@@ -65,7 +69,7 @@ async function request(path, { method = "GET", form } = {}) {
     body: form ? new URLSearchParams(form).toString() : undefined,
   });
   storeCookies(response);
-  return { status: response.status, location: response.headers.get("location") ?? "" };
+  return { status: response.status, location: response.headers.get("location") ?? "", html: await response.text() };
 }
 
 // JSON variant for API routes: same cookie jar. `raw` sends a body verbatim (e.g. malformed JSON).
@@ -103,6 +107,9 @@ const validEvent = {
   lng: 20.93,
   tags: ["bieganie", "joga"],
 };
+
+// Filled by the create step, read by the details-page steps that follow it.
+let createdEvent = null;
 
 const sameArray = (a, b) => Array.isArray(a) && a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -146,11 +153,18 @@ const steps = [
   ],
   [
     "events api stores exactly what was sent",
-    () => requestJson("/api/events", { json: validEvent }),
+    async () => {
+      const result = await requestJson("/api/events", { json: validEvent });
+      if (result.status === 201) createdEvent = result.body;
+      return result;
+    },
     {
       status: 201,
       body: (b) =>
-        b?.lat === validEvent.lat &&
+        sameArray(Object.keys(b ?? {}).sort(), EVENT_DTO_KEYS) &&
+        b.authorName === displayName &&
+        b.title === validEvent.title &&
+        b.lat === validEvent.lat &&
         b?.lng === validEvent.lng &&
         sameArray(b?.tags, validEvent.tags) &&
         Date.parse(b?.startsAt) === Date.parse(validEvent.startsAt) &&
@@ -179,6 +193,17 @@ const steps = [
     () => requestJson("/api/events", { raw: "{not json" }),
     { status: 400, body: (b) => Boolean(b?.errors) },
   ],
+  [
+    "event details page shows the event and its creator",
+    () => request(`/wydarzenia/${createdEvent?.id ?? "missing-created-event"}`),
+    {
+      status: 200,
+      // <title> and the server-rendered fallback (the map itself renders client-only).
+      html: (h) => h.includes(`<title>${validEvent.title}</title>`) && h.includes(`Utworzone przez: ${displayName}`),
+    },
+  ],
+  ["event details page: unknown id is 404", () => request(`/wydarzenia/${randomUUID()}`), { status: 404 }],
+  ["event details page: malformed id is 404", () => request("/wydarzenia/not-a-uuid"), { status: 404 }],
   ["signed-in user bounces off signin page", () => request("/auth/signin"), { status: 302, location: "/" }],
   [
     "signed-in user on signin page goes to next",
@@ -201,7 +226,8 @@ for (const [name, run, expected] of steps) {
     (expected.location === undefined || actual.location.startsWith(expected.location)) &&
     (expected.exactLocation === undefined || actual.location === expected.exactLocation) &&
     (expected.error === undefined || actualError === expected.error) &&
-    (expected.body === undefined || expected.body(actual.body));
+    (expected.body === undefined || expected.body(actual.body)) &&
+    (expected.html === undefined || expected.html(actual.html));
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}  -> ${actual.status} ${actual.location}`);
   if (!ok) {
     failed++;
@@ -209,6 +235,7 @@ for (const [name, run, expected] of steps) {
     if (expected.error !== undefined)
       console.log(`      expected error "${expected.error}", got "${actualError ?? ""}"`);
     if (expected.body !== undefined) console.log(`      body check failed on ${JSON.stringify(actual.body)}`);
+    if (expected.html !== undefined) console.log(`      html check failed on ${actual.html.slice(0, 500)}`);
   }
 }
 

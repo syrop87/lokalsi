@@ -12,9 +12,11 @@ interface EventRow {
   lat: number;
   lng: number;
   tags: string[];
+  author_name: string | null;
 }
 
-const EVENT_COLUMNS = "id, author_id, title, description, starts_at, lat, lng, tags";
+// Read from events_with_author / upcoming_events: the creator's name only, never other profile or auth data.
+const EVENT_COLUMNS = "id, author_id, title, description, starts_at, lat, lng, tags, author_name";
 
 function toEventDTO(row: EventRow): EventDTO {
   return {
@@ -28,6 +30,7 @@ function toEventDTO(row: EventRow): EventDTO {
     lng: row.lng,
     // The table's check constraint only admits known slugs.
     tags: row.tags as TagSlug[],
+    authorName: row.author_name,
   };
 }
 
@@ -42,7 +45,21 @@ export async function listUpcomingEvents(supabase: SupabaseClient): Promise<Even
   return data.map(toEventDTO);
 }
 
-/** Inserts an event as the signed-in user; `author_id` is filled by the database default. */
+/** One event of any date (past ones included), with its creator's name; null when it does not exist. */
+export async function getEventById(supabase: SupabaseClient, id: string): Promise<EventDTO | null> {
+  const { data, error } = await supabase
+    .from("events_with_author")
+    .select(EVENT_COLUMNS)
+    .eq("id", id)
+    .maybeSingle<EventRow>();
+  if (error) throw error;
+  return data ? toEventDTO(data) : null;
+}
+
+/**
+ * Inserts an event as the signed-in user (`author_id` is filled by the database default), then reads it
+ * back through events_with_author so the result carries the creator's name.
+ */
 export async function createEvent(supabase: SupabaseClient, command: CreateEventCommand): Promise<EventDTO> {
   const { data, error } = await supabase
     .from("events")
@@ -54,8 +71,11 @@ export async function createEvent(supabase: SupabaseClient, command: CreateEvent
       lng: command.lng,
       tags: command.tags,
     })
-    .select(EVENT_COLUMNS)
-    .single<EventRow>();
+    .select("id")
+    .single<{ id: string }>();
   if (error) throw error;
-  return toEventDTO(data);
+  const event = await getEventById(supabase, data.id);
+  // The row was just inserted by this user, so it must be readable; anything else is a server fault.
+  if (!event) throw new Error(`created event ${data.id} could not be read back`);
+  return event;
 }

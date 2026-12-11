@@ -23,3 +23,11 @@ export function parseDisplayName(input: unknown): ParseDisplayNameResult {
   const result = displayNameSchema.safeParse(input);
   return result.success ? { ok: true, name: result.data } : { ok: false, error: DISPLAY_NAME_MESSAGE };
 }
+
+/** Shown instead of a creator who has no name yet. */
+export const AUTHOR_FALLBACK = "Sąsiad(ka)";
+
+/** The creator's name as other users see it. */
+export function authorLabel(authorName: string | null): string {
+  return authorName ?? AUTHOR_FALLBACK;
+}

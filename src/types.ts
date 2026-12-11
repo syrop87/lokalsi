@@ -13,6 +13,8 @@ export interface EventDTO {
   lat: number;
   lng: number;
   tags: TagSlug[];
+  /** The creator's display name; null when they have not set one. Never their email. */
+  authorName: string | null;
 }
 
 /** A validated request to create an event; the author comes from the session. */

@@ -421,32 +421,32 @@ The name gate adds one primary-key `profiles` lookup per signed-in, non-public r
 
 #### Automated
 
-- [x] 3.1 Unit tests pass: `npm test`
-- [x] 3.2 Lint, types and build pass: `npm run lint`, `npx astro check` and `npm run build`
-- [x] 3.3 Smoke passes against local Supabase: `npm run smoke:local`, including the new steps
-- [x] 3.4 `rls-check` still passes
+- [x] 3.1 Unit tests pass: `npm test` — c189b5b
+- [x] 3.2 Lint, types and build pass: `npm run lint`, `npx astro check` and `npm run build` — c189b5b
+- [x] 3.3 Smoke passes against local Supabase: `npm run smoke:local`, including the new steps — c189b5b
+- [x] 3.4 `rls-check` still passes — c189b5b
 
 #### Manual
 
-- [x] 3.5 Signing up locally requires a name, and the name appears in Studio `profiles`
-- [x] 3.6 A local account with `display_name` cleared in Studio is sent to `/profil/imie` on any page; after saving, it lands on the page it asked for
-- [x] 3.7 Opening `/wydarzenia/<some-id>` while logged out, then signing in, lands back on that path
+- [x] 3.5 Signing up locally requires a name, and the name appears in Studio `profiles` — c189b5b
+- [x] 3.6 A local account with `display_name` cleared in Studio is sent to `/profil/imie` on any page; after saving, it lands on the page it asked for — c189b5b
+- [x] 3.7 Opening `/wydarzenia/<some-id>` while logged out, then signing in, lands back on that path — c189b5b
 
 ### Phase 4: Event details and shareable link
 
 #### Automated
 
-- [ ] 4.1 Unit tests pass: `npm test`
-- [ ] 4.2 Lint, types and build pass: `npm run lint`, `npx astro check` and `npm run build`
-- [ ] 4.3 Smoke passes against local Supabase: `npm run smoke:local`, including the new steps
-- [ ] 4.4 `rls-check` still passes
+- [x] 4.1 Unit tests pass: `npm test`
+- [x] 4.2 Lint, types and build pass: `npm run lint`, `npx astro check` and `npm run build`
+- [x] 4.3 Smoke passes against local Supabase: `npm run smoke:local`, including the new steps
+- [x] 4.4 `rls-check` still passes
 
 #### Manual
 
-- [ ] 4.5 On a phone-sized viewport, the pin popup shows the creator, and "Szczegóły" opens the sheet with the full description, above the map
-- [ ] 4.6 The address bar shows `/wydarzenia/<id>` while the sheet is open; back and close both return to `/` with the map intact
-- [ ] 4.7 Pasting the link in a new tab opens the map with the sheet open; a past event shows the "już się odbyło" note; an unknown id shows the notice
-- [ ] 4.8 A just-created event shows the author's own name in its popup
+- [x] 4.5 On a phone-sized viewport, the pin popup shows the creator, and "Szczegóły" opens the sheet with the full description, above the map
+- [x] 4.6 The address bar shows `/wydarzenia/<id>` while the sheet is open; back and close both return to `/` with the map intact
+- [x] 4.7 Pasting the link in a new tab opens the map with the sheet open; a past event shows the "już się odbyło" note; an unknown id shows the notice
+- [x] 4.8 A just-created event shows the author's own name in its popup
 
 ### Phase 5: Go live
 
