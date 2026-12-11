@@ -1,7 +1,8 @@
 ---
 change_id: event-details
 title: Open a pin and see the event's details and who created it
-status: implemented
+status: archived
+archived_at: 2026-12-11T14:12:46Z
 created: 2026-12-11
 updated: 2026-12-11
 ---
