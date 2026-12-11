@@ -626,28 +626,28 @@ This change adds a table and a view, with no data migration. Rollback is the man
 
 #### Automated
 
-- [x] 1.1 Red first: before the migration exists, `npm run rls-check` against local Supabase fails on the new events steps
-- [x] 1.2 Migration applies on a fresh local Supabase: `npx supabase db reset`
-- [x] 1.3 RLS check passes against local Supabase: `npm run rls-check`
-- [x] 1.4 Linting passes: `npm run lint`
+- [x] 1.1 Red first: before the migration exists, `npm run rls-check` against local Supabase fails on the new events steps — aa8951e
+- [x] 1.2 Migration applies on a fresh local Supabase: `npx supabase db reset` — aa8951e
+- [x] 1.3 RLS check passes against local Supabase: `npm run rls-check` — aa8951e
+- [x] 1.4 Linting passes: `npm run lint` — aa8951e
 
 #### Manual
 
-- [x] 1.5 In local Supabase Studio, `events` shows RLS enabled with exactly 2 policies, and `upcoming_events` exists
+- [x] 1.5 In local Supabase Studio, `events` shows RLS enabled with exactly 2 policies, and `upcoming_events` exists — aa8951e
 
 ### Phase 2: Domain logic (test-first, Vitest)
 
 #### Automated
 
-- [ ] 2.1 Red first: each new `*.test.ts` fails before its module is implemented
-- [ ] 2.2 Unit tests pass: `npm test`
-- [ ] 2.3 Type checking passes: `npx astro check`
-- [ ] 2.4 Linting passes: `npm run lint`
-- [ ] 2.5 Deliberate break: changing the Warsaw offset logic in `warsawLocalToIso` (e.g. hardcoding +1 h) makes `npm test` fail, and so does removing the `isInsideArea` check from `parseCreateEvent`
+- [x] 2.1 Red first: each new `*.test.ts` fails before its module is implemented
+- [x] 2.2 Unit tests pass: `npm test`
+- [x] 2.3 Type checking passes: `npx astro check`
+- [x] 2.4 Linting passes: `npm run lint`
+- [x] 2.5 Deliberate break: changing the Warsaw offset logic in `warsawLocalToIso` (e.g. hardcoding +1 h) makes `npm test` fail, and so does removing the `isInsideArea` check from `parseCreateEvent`
 
 #### Manual
 
-- [ ] 2.6 Reviewer confirms that every expected value in `dates.test.ts` traces to the calendar table above, not to output from the code
+- [x] 2.6 Reviewer confirms that every expected value in `dates.test.ts` traces to the calendar table above, not to output from the code
 
 ### Phase 3: Create-event API (test-first)
 
