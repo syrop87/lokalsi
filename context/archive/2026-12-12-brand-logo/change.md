@@ -1,10 +1,10 @@
 ---
 change_id: brand-logo
 title: Brand logo — handshake-pin mark and Nunito wordmark in the app
-status: implemented
+status: archived
 created: 2026-12-12
 updated: 2026-12-12
-archived_at: null
+archived_at: 2026-12-12T20:23:27Z
 ---
 
 ## Notes
