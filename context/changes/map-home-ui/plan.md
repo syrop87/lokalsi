@@ -391,22 +391,22 @@ Not applicable: no data or schema changes. Rollback = revert the branch.
 
 #### Automated
 
-- [x] 3.1 Lint passes: `npm run lint`
-- [x] 3.2 Types pass: `npx astro check`
-- [x] 3.3 Unit tests pass: `npm test`
-- [x] 3.4 Production build passes: `npm run build`
-- [x] 3.5 `npm run ui:scan` exits 0 on the view scope
-- [x] 3.6 `ui:scan` fails on a literal (probe file exits 1)
-- [x] 3.7 `ci.yml` has the `ui:scan` step; `package.json` has the script and lint-staged entry
-- [x] 3.8 `CLAUDE.md` UI section sits before the 10x-cli BEGIN marker
+- [x] 3.1 Lint passes: `npm run lint` — 3ee5ec0
+- [x] 3.2 Types pass: `npx astro check` — 3ee5ec0
+- [x] 3.3 Unit tests pass: `npm test` — 3ee5ec0
+- [x] 3.4 Production build passes: `npm run build` — 3ee5ec0
+- [x] 3.5 `npm run ui:scan` exits 0 on the view scope — 3ee5ec0
+- [x] 3.6 `ui:scan` fails on a literal (probe file exits 1) — 3ee5ec0
+- [x] 3.7 `ci.yml` has the `ui:scan` step; `package.json` has the script and lint-staged entry — 3ee5ec0
+- [x] 3.8 `CLAUDE.md` UI section sits before the 10x-cli BEGIN marker — 3ee5ec0
 
 #### Manual
 
-- [x] 3.9 `/dev/ui` at desktop and 390 px shows all 7 states; screenshots saved
-- [x] 3.10 Tabbing `/dev/ui` shows a visible ring on every control
-- [x] 3.11 Zero events on `/`: empty card shows, map drags under it, card disappears after adding an event
-- [x] 3.12 Forced load failure on `/`: only the error banner, no empty card
-- [x] 3.13 Slow network: loading placeholder fills the map area, no layout jump
-- [x] 3.14 During save, fields and tags can't be changed
-- [x] 3.15 Signed out, `/dev/ui` redirects to `/auth/signin`
-- [x] 3.16 Production preview, signed in: `/dev/ui` returns 404
+- [x] 3.9 `/dev/ui` at desktop and 390 px shows all 7 states; screenshots saved — 3ee5ec0
+- [x] 3.10 Tabbing `/dev/ui` shows a visible ring on every control — 3ee5ec0
+- [x] 3.11 Zero events on `/`: empty card shows, map drags under it, card disappears after adding an event — 3ee5ec0
+- [x] 3.12 Forced load failure on `/`: only the error banner, no empty card — 3ee5ec0
+- [x] 3.13 Slow network: loading placeholder fills the map area, no layout jump — 3ee5ec0
+- [x] 3.14 During save, fields and tags can't be changed — 3ee5ec0
+- [x] 3.15 Signed out, `/dev/ui` redirects to `/auth/signin` — 3ee5ec0
+- [x] 3.16 Production preview, signed in: `/dev/ui` returns 404 — 3ee5ec0
