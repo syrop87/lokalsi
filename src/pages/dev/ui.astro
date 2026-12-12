@@ -1,0 +1,201 @@
+---
+// Dev-only kitchen sink: every piece of the map view in all 7 states. Vite replaces import.meta.env.DEV at
+// build time, so production builds always answer 404. Still behind the normal login (middleware runs first).
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+
+import Layout from "@/layouts/Layout.astro";
+import CreateEventFormDemo from "@/components/dev/CreateEventFormDemo";
+import { FieldError } from "@/components/map/CreateEventSheet";
+import EventPopupContent from "@/components/map/EventPopupContent";
+import MapEmptyState from "@/components/map/MapEmptyState";
+import MapLoading from "@/components/map/MapLoading.astro";
+import MapNotice from "@/components/map/MapNotice.astro";
+import PlacingBanner from "@/components/map/PlacingBanner";
+import TagList from "@/components/map/TagList";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Toggle } from "@/components/ui/toggle";
+import type { EventDTO } from "@/types";
+
+const fixtureEvent: EventDTO = {
+  id: "00000000-0000-4000-8000-000000000001",
+  authorId: "00000000-0000-4000-8000-0000000000aa",
+  title: "Poranny bieg nad Wisłą",
+  description: "Spokojne tempo, 5 km, zbiórka przy moście.",
+  startsAt: "2026-12-20T08:00:00.000Z",
+  lat: 52.2297,
+  lng: 21.0122,
+  tags: ["bieganie", "nordic-walking"],
+  authorName: "Ania",
+};
+
+const fixtureNoAuthor: EventDTO = {
+  ...fixtureEvent,
+  id: "00000000-0000-4000-8000-000000000002",
+  title: "Szachy w parku",
+  tags: ["szachy"],
+  authorName: null,
+};
+
+const noop = () => undefined;
+const buttonVariantNames = ["default", "secondary", "outline", "ghost", "link", "destructive"] as const;
+const sections = "space-y-4 border-b p-4";
+---
+
+<Layout title="Stany widoku mapy">
+  <div class="mx-auto max-w-3xl space-y-0 bg-background text-foreground">
+    <header class="space-y-1 border-b p-4">
+      <h1 class="text-lg font-bold">Stany widoku mapy</h1>
+      <p class="text-sm text-muted-foreground">
+        Kitchen sink (dev only). Dark mode: N/A — <code>.dark</code> is never switched on in this app.
+      </p>
+    </header>
+
+    <section class:list={sections} aria-labelledby="state-default">
+      <h2 id="state-default" class="font-semibold">
+        default
+      </h2>
+      <div class="flex items-center justify-between gap-3 rounded-md border px-4 py-2">
+        <span class="text-lg font-bold">Lokalsi</span>
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="truncate text-sm text-muted-foreground">ania@example.com</span>
+          <button type="button" class:list={buttonVariants({ variant: "outline", size: "sm" })}>
+            Wyloguj
+          </button>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {buttonVariantNames.map((variant) => (
+          <Button variant={variant}>{variant}</Button>
+        ))}
+      </div>
+      <TagList tags={fixtureEvent.tags} />
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-md border p-3">
+          <EventPopupContent event={fixtureEvent} onShowDetails={noop} />
+        </div>
+        <div class="rounded-md border p-3">
+          <EventPopupContent event={fixtureNoAuthor} onShowDetails={noop} />
+        </div>
+      </div>
+      <div class="flex max-h-128 flex-col rounded-md border">
+        <CreateEventFormDemo client:load />
+      </div>
+    </section>
+
+    <section class:list={sections} aria-labelledby="state-hover">
+      <h2 id="state-hover" class="font-semibold">
+        hover
+      </h2>
+      <p class="text-sm text-muted-foreground">Point at each control: hover styles come from role tokens.</p>
+      <div class="flex flex-wrap gap-2">
+        {buttonVariantNames.map((variant) => (
+          <Button variant={variant}>{variant}</Button>
+        ))}
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <Toggle client:load variant="outline" size="sm" className="rounded-full px-3">
+          bieganie
+        </Toggle>
+        <Toggle client:load variant="outline" size="sm" className="rounded-full px-3" defaultPressed>
+          szachy
+        </Toggle>
+      </div>
+    </section>
+
+    <section class:list={sections} aria-labelledby="state-focus">
+      <h2 id="state-focus" class="font-semibold">
+        focus-visible
+      </h2>
+      <p class="text-sm text-muted-foreground">Tab through this section: every control shows the full-opacity ring.</p>
+      <div class="flex flex-wrap items-center gap-2">
+        {buttonVariantNames.map((variant) => (
+          <Button variant={variant}>{variant}</Button>
+        ))}
+        <Toggle client:load variant="outline" size="sm" className="rounded-full px-3">
+          bieganie
+        </Toggle>
+      </div>
+      <div class="max-w-sm space-y-2">
+        <Label htmlFor="focus-input">Tytuł</Label>
+        <Input id="focus-input" />
+      </div>
+    </section>
+
+    <section class:list={sections} aria-labelledby="state-disabled">
+      <h2 id="state-disabled" class="font-semibold">
+        disabled
+      </h2>
+      <div class="flex flex-wrap gap-2">
+        {buttonVariantNames.map((variant) => (
+          <Button variant={variant} disabled>
+            {variant}
+          </Button>
+        ))}
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <Toggle variant="outline" size="sm" className="rounded-full px-3" disabled>
+          bieganie
+        </Toggle>
+        <Toggle variant="outline" size="sm" className="rounded-full px-3" pressed disabled>
+          szachy
+        </Toggle>
+      </div>
+      <div class="max-w-sm space-y-2">
+        <Label htmlFor="disabled-input">Tytuł</Label>
+        <Input id="disabled-input" value="Poranny bieg" disabled />
+      </div>
+      <p class="text-sm text-muted-foreground">CreateEventForm while saving:</p>
+      <div class="flex max-h-128 flex-col rounded-md border">
+        <CreateEventFormDemo client:load submitting />
+      </div>
+    </section>
+
+    <section class:list={sections} aria-labelledby="state-error">
+      <h2 id="state-error" class="font-semibold">
+        error
+      </h2>
+      <div class="overflow-hidden rounded-md border">
+        <MapNotice>Nie udało się wczytać wydarzeń.</MapNotice>
+      </div>
+      <div class="overflow-hidden rounded-md border">
+        <MapNotice>Nie znaleziono wydarzenia.</MapNotice>
+      </div>
+      <div class="max-w-sm space-y-2">
+        <Label htmlFor="error-input">Tytuł</Label>
+        <Input id="error-input" aria-invalid aria-describedby="error-input-error" />
+        <FieldError id="error-input-error" message="Podaj tytuł (maks. 80 znaków)." />
+      </div>
+      <div class="relative h-16 overflow-hidden rounded-md border bg-muted">
+        <PlacingBanner error="Wybierz miejsce we Włochach." onCancel={noop} />
+      </div>
+      <div class="relative h-16 overflow-hidden rounded-md border bg-muted">
+        <PlacingBanner error={null} onCancel={noop} />
+      </div>
+    </section>
+
+    <section class:list={sections} aria-labelledby="state-empty">
+      <h2 id="state-empty" class="font-semibold">
+        empty
+      </h2>
+      <div class="relative h-40 overflow-hidden rounded-md border bg-muted">
+        <MapEmptyState />
+      </div>
+    </section>
+
+    <section class:list={sections} aria-labelledby="state-loading">
+      <h2 id="state-loading" class="font-semibold">
+        loading
+      </h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="h-40 overflow-hidden rounded-md border">
+          <MapLoading />
+        </div>
+        <div class="h-40 overflow-hidden rounded-md border">
+          <MapLoading initialOpenEvent={fixtureEvent} />
+        </div>
+      </div>
+    </section>
+  </div>
+</Layout>

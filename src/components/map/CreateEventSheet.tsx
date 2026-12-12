@@ -6,9 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { Toggle } from "@/components/ui/toggle";
 import type { CreateEventErrors } from "@/lib/event-schema";
 import { EVENT_TAGS } from "@/lib/tags";
-import { cn } from "@/lib/utils";
 import type { TagSlug } from "@/types";
 
 interface CreateEventSheetProps {
@@ -55,9 +55,9 @@ export default function CreateEventSheet({
   );
 }
 
-type CreateEventFormProps = Omit<CreateEventSheetProps, "open">;
+export type CreateEventFormProps = Omit<CreateEventSheetProps, "open">;
 
-function CreateEventForm({ submitting, fieldErrors, formError, onSubmit, onCancel }: CreateEventFormProps) {
+export function CreateEventForm({ submitting, fieldErrors, formError, onSubmit, onCancel }: CreateEventFormProps) {
   const id = useId();
   const [form, setForm] = useState<CreateEventFormValues>(EMPTY_FORM);
 
@@ -96,6 +96,7 @@ function CreateEventForm({ submitting, fieldErrors, formError, onSubmit, onCance
           <Label htmlFor={`${id}-title`}>Tytuł</Label>
           <Input
             id={`${id}-title`}
+            disabled={submitting}
             value={form.title}
             maxLength={80}
             onChange={(e) => {
@@ -111,6 +112,7 @@ function CreateEventForm({ submitting, fieldErrors, formError, onSubmit, onCance
           <Label htmlFor={`${id}-description`}>Opis</Label>
           <Textarea
             id={`${id}-description`}
+            disabled={submitting}
             value={form.description}
             maxLength={1000}
             rows={3}
@@ -127,6 +129,7 @@ function CreateEventForm({ submitting, fieldErrors, formError, onSubmit, onCance
           <Label htmlFor={`${id}-startsAt`}>Data i godzina (czas polski)</Label>
           <Input
             id={`${id}-startsAt`}
+            disabled={submitting}
             type="datetime-local"
             value={form.startsAtLocal}
             onChange={(e) => {
@@ -144,20 +147,19 @@ function CreateEventForm({ submitting, fieldErrors, formError, onSubmit, onCance
             {EVENT_TAGS.map((tag) => {
               const selected = form.tags.includes(tag.slug);
               return (
-                <button
+                <Toggle
                   key={tag.slug}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => {
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full px-3"
+                  pressed={selected}
+                  disabled={submitting}
+                  onPressedChange={() => {
                     toggleTag(tag.slug);
                   }}
-                  className={cn(
-                    "rounded-full border px-3 py-1 text-sm transition-colors",
-                    selected ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:bg-accent",
-                  )}
                 >
                   {tag.label}
-                </button>
+                </Toggle>
               );
             })}
           </div>
@@ -177,7 +179,7 @@ function CreateEventForm({ submitting, fieldErrors, formError, onSubmit, onCance
   );
 }
 
-function FieldError({ id, message }: { id: string; message: string | undefined }) {
+export function FieldError({ id, message }: { id: string; message: string | undefined }) {
   if (!message) return null;
   return (
     <p id={id} className="text-destructive text-sm">

@@ -1,7 +1,9 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import EventMap from "@/components/map/EventMap";
-import { authorLabel } from "@/lib/display-name";
+import MapLoading from "@/components/map/MapLoading.astro";
+import MapNotice from "@/components/map/MapNotice.astro";
+import { buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase";
 import { listUpcomingEvents } from "@/lib/services/events";
 import type { EventDTO } from "@/types";
@@ -40,33 +42,17 @@ if (supabase) {
       <div class="flex min-w-0 items-center gap-3">
         <span class="truncate text-sm text-muted-foreground">{user?.email}</span>
         <form method="POST" action="/api/auth/signout">
-          <button type="submit" class="rounded-lg border px-3 py-1 text-sm transition-colors hover:bg-accent">
+          <button type="submit" class:list={buttonVariants({ variant: "outline", size: "sm" })}>
             Wyloguj
           </button>
         </form>
       </div>
     </header>
-    {notice && (
-      <p role="alert" class="shrink-0 bg-destructive/10 px-4 py-1 text-sm text-destructive">
-        {notice}
-      </p>
-    )}
-    {loadFailed && (
-      <p role="alert" class="shrink-0 bg-destructive/10 px-4 py-1 text-sm text-destructive">
-        Nie udało się wczytać wydarzeń.
-      </p>
-    )}
+    {notice && <MapNotice>{notice}</MapNotice>}
+    {loadFailed && <MapNotice>Nie udało się wczytać wydarzeń.</MapNotice>}
     <main class="min-h-0 flex-1">
-      <EventMap client:only="react" initialEvents={events} initialOpenEvent={initialOpenEvent}>
-        <div slot="fallback" class="flex h-full flex-col items-center justify-center gap-1 p-4 text-center text-sm">
-          {initialOpenEvent && (
-            <>
-              <p class="text-base font-semibold">{initialOpenEvent.title}</p>
-              <p class="text-muted-foreground">Utworzone przez: {authorLabel(initialOpenEvent.authorName)}</p>
-            </>
-          )}
-          <p class="text-muted-foreground">Ładowanie mapy…</p>
-        </div>
+      <EventMap client:only="react" initialEvents={events} initialOpenEvent={initialOpenEvent} loadFailed={loadFailed}>
+        <MapLoading slot="fallback" initialOpenEvent={initialOpenEvent} />
       </EventMap>
     </main>
   </div>

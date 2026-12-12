@@ -15,7 +15,8 @@
     "smoke:local": "node scripts/smoke.mjs --local",
     "rls-check": "node scripts/rls-check.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "ui:scan": "node scripts/ui-scan.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
@@ -23,6 +24,7 @@
     "@astrojs/react": "^6.0.5",
     "@astrojs/sitemap": "^3.7.4",
     "@eslint/config-helpers": "^0.7.0",
+    "@fontsource-variable/montserrat": "^5.3.1",
     "@radix-ui/react-slot": "^1.1.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.99.1",
@@ -71,6 +73,12 @@
     ],
     "*.{json,css,md}": [
       "prettier --write"
+    ],
+    "src/components/map/**/*.{ts,tsx,astro}": [
+      "node scripts/ui-scan.mjs"
+    ],
+    "src/pages/{index,dev/ui}.astro": [
+      "node scripts/ui-scan.mjs"
     ]
   },
   "overrides": {

@@ -1,0 +1,23 @@
+---
+import { authorLabel } from "@/lib/display-name";
+import type { EventDTO } from "@/types";
+
+interface Props {
+  /** Opened from a /wydarzenia/<id> link: its title and author show while the map loads. */
+  initialOpenEvent?: EventDTO;
+}
+
+const { initialOpenEvent } = Astro.props;
+---
+
+<div class="flex h-full flex-col items-center justify-center gap-1 bg-muted p-4 text-center text-sm motion-safe:animate-pulse">
+  {initialOpenEvent && (
+    <>
+      <p class="text-base font-semibold">{initialOpenEvent.title}</p>
+      <p class="text-muted-foreground">Utworzone przez: {authorLabel(initialOpenEvent.authorName)}</p>
+    </>
+  )}
+  <p role="status" class="text-muted-foreground">
+    Ładowanie mapy…
+  </p>
+</div>
