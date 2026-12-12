@@ -1,10 +1,10 @@
 ---
 change_id: map-home-ui
 title: Restyle the map home view with the tweakcn Nature theme
-status: impl_reviewed
+status: archived
 created: 2026-12-12
 updated: 2026-12-12
-archived_at: null
+archived_at: 2026-12-12T17:18:09Z
 ---
 
 ## Notes

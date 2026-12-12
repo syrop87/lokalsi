@@ -6,8 +6,15 @@ import { createClient } from "@/lib/supabase";
 
 // Default-deny: anything not matched here requires a session. Add public routes deliberately.
 // Note: "/auth/" is a prefix, so every page added under /auth/ is public by default.
-const PUBLIC_PATH_PREFIXES = ["/auth/", "/_astro/"];
-const PUBLIC_PATHS_EXACT = ["/api/auth/signin", "/api/auth/signup", "/api/auth/signout", "/favicon.png"];
+const PUBLIC_PATH_PREFIXES = ["/auth/", "/_astro/", "/brand/"];
+const PUBLIC_PATHS_EXACT = [
+  "/api/auth/signin",
+  "/api/auth/signup",
+  "/api/auth/signout",
+  "/favicon.png",
+  "/favicon.svg",
+  "/apple-touch-icon.png",
+];
 const SIGNED_OUT_ONLY_PATHS = ["/auth/signin", "/auth/signup"];
 
 const NAME_REQUIRED_MESSAGE = "Uzupełnij imię, aby kontynuować.";

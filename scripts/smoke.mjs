@@ -116,6 +116,10 @@ const sameArray = (a, b) => Array.isArray(a) && a.length === b.length && a.every
 const steps = [
   ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["sample api route rejects anonymous user", () => request("/api/nonexistent-probe"), { status: 401 }],
+  // Brand assets must load signed out (sign-in page tab, link previews), not redirect to signin.
+  ["favicon svg is public", () => request("/favicon.svg"), { status: 200 }],
+  ["apple touch icon is public", () => request("/apple-touch-icon.png"), { status: 200 }],
+  ["brand lockup is public", () => request("/brand/lokalsi-lockup.svg"), { status: 200 }],
   [
     "event link remembers itself for after signin",
     () => request(eventPath),

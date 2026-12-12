@@ -9,7 +9,7 @@ import path from "node:path";
 // Paths are repo-relative, whatever directory the script is started from.
 const ROOT = path.resolve(import.meta.dirname, "..");
 process.chdir(ROOT);
-const SCOPE_FILES = ["src/pages/index.astro", "src/pages/dev/ui.astro"];
+const SCOPE_FILES = ["src/pages/index.astro", "src/pages/dev/ui.astro", "src/components/Logo.astro"];
 const SCOPE_DIR = "src/components/map";
 const SCOPE_EXT = /\.(ts|tsx|astro)$/;
 
