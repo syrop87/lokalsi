@@ -16,7 +16,12 @@ const { title = "Lokalsi" } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" href="/favicon.png" sizes="32x32" type="image/png" />
+    <!-- SVG last, so browsers that support it prefer it. -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Brand green for the mobile browser chrome; a meta tag can't read CSS tokens. -->
+    <meta name="theme-color" content="#2E7D32" />
     <title>{title}</title>
   </head>
   <body>
