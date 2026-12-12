@@ -70,6 +70,13 @@ const astroConfig = defineConfig({
   },
 });
 
+// Dev-only pages return a 404 from top-level frontmatter in production; no-misused-promises crashes on that
+// top-level `return` ("Expected node to have a parent"). These pages hold no promises, so the rule is off here.
+const devPagesConfig = defineConfig({
+  files: ["src/pages/dev/**/*.astro"],
+  rules: { "@typescript-eslint/no-misused-promises": "off" },
+});
+
 const scriptsConfig = defineConfig({
   files: ["scripts/**/*.mjs"],
   extends: [tseslint.configs.disableTypeChecked],
@@ -84,6 +91,7 @@ export default defineConfig(
   eslintPluginAstro.configs["flat/recommended"],
   eslintPluginAstro.configs["flat/jsx-a11y-recommended"],
   astroConfig,
+  devPagesConfig,
   scriptsConfig,
   eslintPluginPrettier,
 );

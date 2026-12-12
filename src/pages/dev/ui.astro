@@ -1,11 +1,10 @@
 ---
-/* eslint @typescript-eslint/no-misused-promises: "off" -- the rule crashes on a top-level frontmatter return. */
 // Dev-only kitchen sink: every piece of the map view in all 7 states. Vite replaces import.meta.env.DEV at
 // build time, so production builds always answer 404. Still behind the normal login (middleware runs first).
 if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 
 import Layout from "@/layouts/Layout.astro";
-import CreateEventFormDemo from "@/components/map/CreateEventFormDemo";
+import CreateEventFormDemo from "@/components/dev/CreateEventFormDemo";
 import { FieldError } from "@/components/map/CreateEventSheet";
 import EventPopupContent from "@/components/map/EventPopupContent";
 import MapEmptyState from "@/components/map/MapEmptyState";

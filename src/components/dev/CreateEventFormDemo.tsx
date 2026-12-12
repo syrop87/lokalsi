@@ -1,6 +1,6 @@
 import type { CreateEventErrors } from "@/lib/event-schema";
 
-import { CreateEventForm } from "./CreateEventSheet";
+import { CreateEventForm } from "@/components/map/CreateEventSheet";
 
 interface CreateEventFormDemoProps {
   submitting?: boolean;
