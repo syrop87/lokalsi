@@ -18,7 +18,7 @@
 
 ## Tier 2: brand and first impression
 
-5. **Favicon and logo**: `public/favicon.png` is still the starter's (unchanged since "bootstrap done"), and the header is plain text "Lokalsi". Add a simple pin icon plus a wordmark.
+5. ~~**Favicon and logo**~~ **Done 2026-12-12** (`brand-logo`, PR #8, archived at `context/archive/2026-12-12-brand-logo/`). The site has a brand favicon set (SVG, 32 px PNG, apple-touch-icon), and the map header shows the handshake-pin lockup (`src/components/Logo.astro`). The sign-in page logo stays with items 1–2.
 6. **Display name in the header instead of email**: `MapPage.astro` shows `user.email`, which looks like a debug screen and exposes a real address in a demo. Use the display name with an initials avatar.
 7. **Lighter map tiles**: standard OSM tiles are busy and clash with cream. Try CARTO Positron or Voyager (≈ one line in `src/lib/map-config.ts`). Check the provider's terms of use first.
 8. **Link previews for shared events**: sharing exists, but there are no `og:*` tags or meta description. Add `og:title`/`og:description` per event on `/wydarzenia/[id]` plus one static `og:image`.
@@ -27,7 +27,7 @@
 
 9. **Success toasts** (shadcn `sonner`) for "event created" and "link copied", which today only change button text.
 10. **Icons in the details sheet**: calendar, person and tag icons from `lucide-react` (already installed) next to the date, author and tags.
-11. **Mobile polish**: `initial-scale=1` in the viewport meta, a `theme-color` meta in the brand green, and a minimal web manifest for "add to home screen".
+11. **Mobile polish**: `initial-scale=1` in the viewport meta and a minimal web manifest for "add to home screen". (The `theme-color` meta in brand green shipped with `brand-logo`, 2026-12-12.)
 12. **Theme `Banner.astro`**: it hardcodes hex colours, and `ui:scan` won't catch it.
 
 ## Beyond polish
