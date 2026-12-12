@@ -1,0 +1,10 @@
+---
+// The brand lockup (pin mark + wordmark). Intrinsic size prevents layout shift; h-8 w-auto is the header size.
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<img src="/brand/lokalsi-lockup.svg" alt="Lokalsi" width="263" height="64" class:list={["h-8 w-auto", className]} />

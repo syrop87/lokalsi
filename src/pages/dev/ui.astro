@@ -5,6 +5,7 @@ if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 
 import Layout from "@/layouts/Layout.astro";
 import CreateEventFormDemo from "@/components/dev/CreateEventFormDemo";
+import Logo from "@/components/Logo.astro";
 import { FieldError } from "@/components/map/CreateEventSheet";
 import EventPopupContent from "@/components/map/EventPopupContent";
 import MapEmptyState from "@/components/map/MapEmptyState";
@@ -57,7 +58,12 @@ const sections = "space-y-4 border-b p-4";
         default
       </h2>
       <div class="flex items-center justify-between gap-3 rounded-md border px-4 py-2">
-        <span class="text-lg font-bold">Lokalsi</span>
+        <a
+          href="/"
+          class="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <Logo />
+        </a>
         <div class="flex min-w-0 items-center gap-3">
           <span class="truncate text-sm text-muted-foreground">ania@example.com</span>
           <button type="button" class:list={buttonVariants({ variant: "outline", size: "sm" })}>

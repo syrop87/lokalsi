@@ -209,32 +209,32 @@ The lockup SVG is about 5 KB and the favicons are a few KB each. `width`/`height
 
 #### Automated
 
-- [x] 1.1 Icon files exist with the right sizes: `public/favicon.svg`, `public/favicon.png` (32×32), `public/apple-touch-icon.png` (180×180), checked with sharp metadata
-- [x] 1.2 Linting passes: `npm run lint`
-- [x] 1.3 Type check passes: `npx astro check`
-- [x] 1.4 Unit tests pass: `npm test`
-- [x] 1.5 Build passes: `npm run build`
-- [x] 1.6 Smoke passes against the running server, including the three new asset steps: `npm run smoke`
+- [x] 1.1 Icon files exist with the right sizes: `public/favicon.svg`, `public/favicon.png` (32×32), `public/apple-touch-icon.png` (180×180), checked with sharp metadata — 703ba36
+- [x] 1.2 Linting passes: `npm run lint` — 703ba36
+- [x] 1.3 Type check passes: `npx astro check` — 703ba36
+- [x] 1.4 Unit tests pass: `npm test` — 703ba36
+- [x] 1.5 Build passes: `npm run build` — 703ba36
+- [x] 1.6 Smoke passes against the running server, including the three new asset steps: `npm run smoke` — 703ba36
 
 #### Manual
 
-- [x] 1.7 The browser tab on `/auth/signin` (signed out) and `/` (signed in) shows the green handshake pin, not the starter icon, and it is legible at tab size
-- [x] 1.8 `apple-touch-icon.png` looks right when opened: pin centred on cream, nothing clipped
-- [x] 1.9 On a phone, the browser chrome is brand green
+- [x] 1.7 The browser tab on `/auth/signin` (signed out) and `/` (signed in) shows the green handshake pin, not the starter icon, and it is legible at tab size — 703ba36
+- [x] 1.8 `apple-touch-icon.png` looks right when opened: pin centred on cream, nothing clipped — 703ba36
+- [x] 1.9 On a phone, the browser chrome is brand green — 703ba36
 
 ### Phase 2: Logo in the header
 
 #### Automated
 
-- [ ] 2.1 UI scan passes with `Logo.astro` in scope: `npm run ui:scan`
-- [ ] 2.2 Linting passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
-- [ ] 2.4 Unit tests pass: `npm test`
-- [ ] 2.5 Build passes: `npm run build`
+- [x] 2.1 UI scan passes with `Logo.astro` in scope: `npm run ui:scan`
+- [x] 2.2 Linting passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.4 Unit tests pass: `npm test`
+- [x] 2.5 Build passes: `npm run build`
 
 #### Manual
 
-- [ ] 2.6 On `/`, the header shows the lockup crisp at 32 px tall. The "lokalsi" text sits visually centred on the pin (the first rendered check of the lockup's text-to-pin alignment).
-- [ ] 2.7 At 360 px width, the lockup, the truncated email and "Wyloguj" fit on one line without overlap. The logo doesn't shrink.
-- [ ] 2.8 Clicking the logo on `/wydarzenia/<id>` goes to `/`. Tabbing to it shows a visible focus outline.
-- [ ] 2.9 `/dev/ui` default state shows the same lockup header
+- [x] 2.6 On `/`, the header shows the lockup crisp at 32 px tall. The "lokalsi" text sits visually centred on the pin (the first rendered check of the lockup's text-to-pin alignment).
+- [x] 2.7 At 360 px width, the lockup, the truncated email and "Wyloguj" fit on one line without overlap. The logo doesn't shrink.
+- [x] 2.8 Clicking the logo on `/wydarzenia/<id>` goes to `/`. Tabbing to it shows a visible focus outline.
+- [x] 2.9 `/dev/ui` default state shows the same lockup header
