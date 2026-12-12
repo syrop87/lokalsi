@@ -6,15 +6,13 @@ import "leaflet/dist/leaflet.css";
 import { useCreateEvent, type CreateEventFormValues, type DraftPosition } from "@/components/hooks/useCreateEvent";
 import { useEventDetails } from "@/components/hooks/useEventDetails";
 import { Button } from "@/components/ui/button";
-import { formatEventDate } from "@/lib/dates";
-import { authorLabel } from "@/lib/display-name";
 import { AREA_BOUNDS, MAP_CENTER, MAP_MIN_ZOOM, MAP_ZOOM, TILE_ATTRIBUTION, TILE_URL } from "@/lib/map-config";
-import { tagLabel } from "@/lib/tags";
 import { cn } from "@/lib/utils";
 import type { EventDTO } from "@/types";
 
 import CreateEventSheet from "./CreateEventSheet";
 import EventDetailsSheet from "./EventDetailsSheet";
+import EventPopupContent from "./EventPopupContent";
 import { draftPinIcon, eventPinIcon } from "./eventPin";
 
 interface EventMapProps {
@@ -133,30 +131,7 @@ function EventMarker({ event, autoOpen, onShowDetails }: EventMarkerProps) {
   return (
     <Marker ref={markerRef} position={[event.lat, event.lng]} icon={eventPinIcon}>
       <Popup>
-        <div className="space-y-1">
-          <p className="text-base font-semibold">{event.title}</p>
-          <p className="text-muted-foreground text-sm">{formatEventDate(event.startsAt)}</p>
-          {event.tags.length > 0 && (
-            <ul className="flex flex-wrap gap-1">
-              {event.tags.map((tag) => (
-                <li key={tag} className="bg-secondary rounded-full px-2 py-0.5 text-xs">
-                  {tagLabel(tag)}
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="text-muted-foreground text-sm">Utworzone przez: {authorLabel(event.authorName)}</p>
-          <Button
-            type="button"
-            size="sm"
-            className="mt-1 w-full"
-            onClick={() => {
-              onShowDetails(event);
-            }}
-          >
-            Szczegóły
-          </Button>
-        </div>
+        <EventPopupContent event={event} onShowDetails={onShowDetails} />
       </Popup>
     </Marker>
   );

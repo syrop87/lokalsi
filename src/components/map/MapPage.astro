@@ -1,6 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import EventMap from "@/components/map/EventMap";
+import { buttonVariants } from "@/components/ui/button";
 import { authorLabel } from "@/lib/display-name";
 import { createClient } from "@/lib/supabase";
 import { listUpcomingEvents } from "@/lib/services/events";
@@ -40,7 +41,7 @@ if (supabase) {
       <div class="flex min-w-0 items-center gap-3">
         <span class="truncate text-sm text-muted-foreground">{user?.email}</span>
         <form method="POST" action="/api/auth/signout">
-          <button type="submit" class="rounded-lg border px-3 py-1 text-sm transition-colors hover:bg-accent">
+          <button type="submit" class:list={buttonVariants({ variant: "outline", size: "sm" })}>
             Wyloguj
           </button>
         </form>

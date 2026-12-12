@@ -6,9 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { Toggle } from "@/components/ui/toggle";
 import type { CreateEventErrors } from "@/lib/event-schema";
 import { EVENT_TAGS } from "@/lib/tags";
-import { cn } from "@/lib/utils";
 import type { TagSlug } from "@/types";
 
 interface CreateEventSheetProps {
@@ -144,20 +144,18 @@ function CreateEventForm({ submitting, fieldErrors, formError, onSubmit, onCance
             {EVENT_TAGS.map((tag) => {
               const selected = form.tags.includes(tag.slug);
               return (
-                <button
+                <Toggle
                   key={tag.slug}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => {
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full px-3"
+                  pressed={selected}
+                  onPressedChange={() => {
                     toggleTag(tag.slug);
                   }}
-                  className={cn(
-                    "rounded-full border px-3 py-1 text-sm transition-colors",
-                    selected ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:bg-accent",
-                  )}
                 >
                   {tag.label}
-                </button>
+                </Toggle>
               );
             })}
           </div>

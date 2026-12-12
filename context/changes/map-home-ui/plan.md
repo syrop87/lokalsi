@@ -353,39 +353,39 @@ Not applicable: no data or schema changes. Rollback = revert the branch.
 
 #### Automated
 
-- [x] 1.1 Lint passes: `npm run lint`
-- [x] 1.2 Types pass: `npx astro check`
-- [x] 1.3 Unit tests pass: `npm test`
-- [x] 1.4 Production build passes: `npm run build`
-- [x] 1.5 `/10x-ui` hardcoded-value grep on `src/pages/index.astro src/components/map/*` returns 0 hits
-- [x] 1.6 No half-opacity ring remains: `grep -rn "ring-ring/50\|outline-ring/50" src` returns nothing
-- [x] 1.7 `global.css` pin and Leaflet rules contain no hex, `rgb(` or raw `oklch(`
+- [x] 1.1 Lint passes: `npm run lint` — ae923da
+- [x] 1.2 Types pass: `npx astro check` — ae923da
+- [x] 1.3 Unit tests pass: `npm test` — ae923da
+- [x] 1.4 Production build passes: `npm run build` — ae923da
+- [x] 1.5 `/10x-ui` hardcoded-value grep on `src/pages/index.astro src/components/map/*` returns 0 hits — ae923da
+- [x] 1.6 No half-opacity ring remains: `grep -rn "ring-ring/50\|outline-ring/50" src` returns nothing — ae923da
+- [x] 1.7 `global.css` pin and Leaflet rules contain no hex, `rgb(` or raw `oklch(` — ae923da
 
 #### Manual
 
-- [x] 1.8 `/` at desktop and 390 px shows the nature theme (cream, brown, green, Montserrat, green pins, cream popup)
-- [x] 1.9 Pins stay distinguishable against OSM green parks and streets (tune `--pin` only if needed)
-- [x] 1.10 Tab through header and "Dodaj wydarzenie": ring clearly visible
-- [x] 1.11 Auth and profile pages still readable
+- [x] 1.8 `/` at desktop and 390 px shows the nature theme (cream, brown, green, Montserrat, green pins, cream popup) — ae923da
+- [x] 1.9 Pins stay distinguishable against OSM green parks and streets (tune `--pin` only if needed) — ae923da
+- [x] 1.10 Tab through header and "Dodaj wydarzenie": ring clearly visible — ae923da
+- [x] 1.11 Auth and profile pages still readable — ae923da
 
 ### Phase 2: The view uses repo components (C2, C3)
 
 #### Automated
 
-- [ ] 2.1 Lint passes: `npm run lint`
-- [ ] 2.2 Types pass: `npx astro check`
-- [ ] 2.3 Unit tests pass: `npm test`
-- [ ] 2.4 Production build passes: `npm run build`
-- [ ] 2.5 Hardcoded-value grep on `src/pages/index.astro src/components/map/*` returns 0 hits
-- [ ] 2.6 No hand-built pills remain in `src/components/map`
-- [ ] 2.7 `EventPopupContent.tsx` does not import Leaflet
+- [x] 2.1 Lint passes: `npm run lint`
+- [x] 2.2 Types pass: `npx astro check`
+- [x] 2.3 Unit tests pass: `npm test`
+- [x] 2.4 Production build passes: `npm run build`
+- [x] 2.5 Hardcoded-value grep on `src/pages/index.astro src/components/map/*` returns 0 hits
+- [x] 2.6 No hand-built pills remain in `src/components/map`
+- [x] 2.7 `EventPopupContent.tsx` does not import Leaflet
 
 #### Manual
 
-- [ ] 2.8 "Wyloguj" matches outline buttons; popup and sheet tags identical (desktop and 390 px)
-- [ ] 2.9 Tag chips toggle by click and keyboard; `aria-pressed` changes
-- [ ] 2.10 Tab reaches "Wyloguj" and every tag chip with a visible ring
-- [ ] 2.11 Creating an event with tags still works end to end
+- [x] 2.8 "Wyloguj" matches outline buttons; popup and sheet tags identical (desktop and 390 px)
+- [x] 2.9 Tag chips toggle by click and keyboard; `aria-pressed` changes
+- [x] 2.10 Tab reaches "Wyloguj" and every tag chip with a visible ring
+- [x] 2.11 Creating an event with tags still works end to end
 
 ### Phase 3: States, visual gate and guard (C4)
 

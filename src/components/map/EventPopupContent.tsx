@@ -1,0 +1,33 @@
+import { Button } from "@/components/ui/button";
+import { formatEventDate } from "@/lib/dates";
+import { authorLabel } from "@/lib/display-name";
+import type { EventDTO } from "@/types";
+
+import TagList from "./TagList";
+
+interface EventPopupContentProps {
+  event: EventDTO;
+  onShowDetails: (event: EventDTO) => void;
+}
+
+/** The body of an event's map popup, kept free of Leaflet so it can render on its own. */
+export default function EventPopupContent({ event, onShowDetails }: EventPopupContentProps) {
+  return (
+    <div className="space-y-1">
+      <p className="text-base font-semibold">{event.title}</p>
+      <p className="text-muted-foreground text-sm">{formatEventDate(event.startsAt)}</p>
+      <TagList tags={event.tags} />
+      <p className="text-muted-foreground text-sm">Utworzone przez: {authorLabel(event.authorName)}</p>
+      <Button
+        type="button"
+        size="sm"
+        className="mt-1 w-full"
+        onClick={() => {
+          onShowDetails(event);
+        }}
+      >
+        Szczegóły
+      </Button>
+    </div>
+  );
+}

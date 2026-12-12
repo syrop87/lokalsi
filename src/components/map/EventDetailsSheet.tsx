@@ -6,8 +6,9 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { formatEventDate, isPastEvent } from "@/lib/dates";
 import { authorLabel } from "@/lib/display-name";
 import { eventShareUrl } from "@/lib/share";
-import { tagLabel } from "@/lib/tags";
 import type { EventDTO } from "@/types";
+
+import TagList from "./TagList";
 
 interface EventDetailsSheetProps {
   /** The event to show; null closes the sheet. */
@@ -42,15 +43,7 @@ export default function EventDetailsSheet({ event, onClose }: EventDetailsSheetP
                   To wydarzenie już się odbyło
                 </p>
               )}
-              {current.tags.length > 0 && (
-                <ul className="flex flex-wrap gap-1">
-                  {current.tags.map((tag) => (
-                    <li key={tag} className="bg-secondary rounded-full px-2 py-0.5 text-xs">
-                      {tagLabel(tag)}
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <TagList tags={current.tags} />
               <p className="text-sm break-words whitespace-pre-line">{current.description}</p>
               <p className="text-muted-foreground text-sm">Utworzone przez: {authorLabel(current.authorName)}</p>
             </div>
