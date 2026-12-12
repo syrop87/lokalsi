@@ -1,8 +1,9 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import EventMap from "@/components/map/EventMap";
+import MapLoading from "@/components/map/MapLoading.astro";
+import MapNotice from "@/components/map/MapNotice.astro";
 import { buttonVariants } from "@/components/ui/button";
-import { authorLabel } from "@/lib/display-name";
 import { createClient } from "@/lib/supabase";
 import { listUpcomingEvents } from "@/lib/services/events";
 import type { EventDTO } from "@/types";
@@ -47,27 +48,11 @@ if (supabase) {
         </form>
       </div>
     </header>
-    {notice && (
-      <p role="alert" class="shrink-0 bg-destructive/10 px-4 py-1 text-sm text-destructive">
-        {notice}
-      </p>
-    )}
-    {loadFailed && (
-      <p role="alert" class="shrink-0 bg-destructive/10 px-4 py-1 text-sm text-destructive">
-        Nie udało się wczytać wydarzeń.
-      </p>
-    )}
+    {notice && <MapNotice>{notice}</MapNotice>}
+    {loadFailed && <MapNotice>Nie udało się wczytać wydarzeń.</MapNotice>}
     <main class="min-h-0 flex-1">
-      <EventMap client:only="react" initialEvents={events} initialOpenEvent={initialOpenEvent}>
-        <div slot="fallback" class="flex h-full flex-col items-center justify-center gap-1 p-4 text-center text-sm">
-          {initialOpenEvent && (
-            <>
-              <p class="text-base font-semibold">{initialOpenEvent.title}</p>
-              <p class="text-muted-foreground">Utworzone przez: {authorLabel(initialOpenEvent.authorName)}</p>
-            </>
-          )}
-          <p class="text-muted-foreground">Ładowanie mapy…</p>
-        </div>
+      <EventMap client:only="react" initialEvents={events} initialOpenEvent={initialOpenEvent} loadFailed={loadFailed}>
+        <MapLoading slot="fallback" initialOpenEvent={initialOpenEvent} />
       </EventMap>
     </main>
   </div>

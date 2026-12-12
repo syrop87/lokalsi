@@ -13,12 +13,16 @@ import type { EventDTO } from "@/types";
 import CreateEventSheet from "./CreateEventSheet";
 import EventDetailsSheet from "./EventDetailsSheet";
 import EventPopupContent from "./EventPopupContent";
+import MapEmptyState from "./MapEmptyState";
+import PlacingBanner from "./PlacingBanner";
 import { draftPinIcon, eventPinIcon } from "./eventPin";
 
 interface EventMapProps {
   initialEvents: EventDTO[];
   /** Opened from a /wydarzenia/<id> link: its sheet is open on load and the map starts centred on it. */
   initialOpenEvent?: EventDTO;
+  /** The server could not load events: the page shows an error notice, so no empty state. */
+  loadFailed?: boolean;
 }
 
 const MAX_BOUNDS: [[number, number], [number, number]] = [
@@ -26,7 +30,7 @@ const MAX_BOUNDS: [[number, number], [number, number]] = [
   [AREA_BOUNDS.north, AREA_BOUNDS.east],
 ];
 
-export default function EventMap({ initialEvents, initialOpenEvent }: EventMapProps) {
+export default function EventMap({ initialEvents, initialOpenEvent, loadFailed }: EventMapProps) {
   // Held in state so the create flow can append new events without a reload.
   const [events, setEvents] = useState<EventDTO[]>(initialEvents);
   const [openEventId, setOpenEventId] = useState<string | null>(null);
@@ -69,6 +73,8 @@ export default function EventMap({ initialEvents, initialOpenEvent }: EventMapPr
         )}
       </MapContainer>
 
+      {events.length === 0 && !loadFailed && create.status === "idle" && <MapEmptyState />}
+
       {create.status === "idle" && (
         <Button
           type="button"
@@ -80,16 +86,7 @@ export default function EventMap({ initialEvents, initialOpenEvent }: EventMapPr
         </Button>
       )}
 
-      {create.status === "placing" && (
-        <div className="bg-background absolute inset-x-2 top-2 z-[1000] flex items-center justify-between gap-3 rounded-lg border px-4 py-2 shadow-lg">
-          <span className={cn("text-sm", create.formError && "text-destructive")} role="status">
-            {create.formError ?? "Dotknij mapy, aby wskazać miejsce"}
-          </span>
-          <Button type="button" variant="outline" size="sm" onClick={create.cancel}>
-            Anuluj
-          </Button>
-        </div>
-      )}
+      {create.status === "placing" && <PlacingBanner error={create.formError} onCancel={create.cancel} />}
 
       <CreateEventSheet
         open={sheetOpen}

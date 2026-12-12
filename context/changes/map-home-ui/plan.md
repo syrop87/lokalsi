@@ -372,41 +372,41 @@ Not applicable: no data or schema changes. Rollback = revert the branch.
 
 #### Automated
 
-- [x] 2.1 Lint passes: `npm run lint`
-- [x] 2.2 Types pass: `npx astro check`
-- [x] 2.3 Unit tests pass: `npm test`
-- [x] 2.4 Production build passes: `npm run build`
-- [x] 2.5 Hardcoded-value grep on `src/pages/index.astro src/components/map/*` returns 0 hits
-- [x] 2.6 No hand-built pills remain in `src/components/map`
-- [x] 2.7 `EventPopupContent.tsx` does not import Leaflet
+- [x] 2.1 Lint passes: `npm run lint` — 63e3b2c
+- [x] 2.2 Types pass: `npx astro check` — 63e3b2c
+- [x] 2.3 Unit tests pass: `npm test` — 63e3b2c
+- [x] 2.4 Production build passes: `npm run build` — 63e3b2c
+- [x] 2.5 Hardcoded-value grep on `src/pages/index.astro src/components/map/*` returns 0 hits — 63e3b2c
+- [x] 2.6 No hand-built pills remain in `src/components/map` — 63e3b2c
+- [x] 2.7 `EventPopupContent.tsx` does not import Leaflet — 63e3b2c
 
 #### Manual
 
-- [x] 2.8 "Wyloguj" matches outline buttons; popup and sheet tags identical (desktop and 390 px)
-- [x] 2.9 Tag chips toggle by click and keyboard; `aria-pressed` changes
-- [x] 2.10 Tab reaches "Wyloguj" and every tag chip with a visible ring
-- [x] 2.11 Creating an event with tags still works end to end
+- [x] 2.8 "Wyloguj" matches outline buttons; popup and sheet tags identical (desktop and 390 px) — 63e3b2c
+- [x] 2.9 Tag chips toggle by click and keyboard; `aria-pressed` changes — 63e3b2c
+- [x] 2.10 Tab reaches "Wyloguj" and every tag chip with a visible ring — 63e3b2c
+- [x] 2.11 Creating an event with tags still works end to end — 63e3b2c
 
 ### Phase 3: States, visual gate and guard (C4)
 
 #### Automated
 
-- [ ] 3.1 Lint passes: `npm run lint`
-- [ ] 3.2 Types pass: `npx astro check`
-- [ ] 3.3 Unit tests pass: `npm test`
-- [ ] 3.4 Production build passes: `npm run build`
-- [ ] 3.5 `npm run ui:scan` exits 0 on the view scope
-- [ ] 3.6 `ui:scan` fails on a literal (probe file exits 1)
-- [ ] 3.7 `ci.yml` has the `ui:scan` step; `package.json` has the script and lint-staged entry
-- [ ] 3.8 `CLAUDE.md` UI section sits before the 10x-cli BEGIN marker
+- [x] 3.1 Lint passes: `npm run lint`
+- [x] 3.2 Types pass: `npx astro check`
+- [x] 3.3 Unit tests pass: `npm test`
+- [x] 3.4 Production build passes: `npm run build`
+- [x] 3.5 `npm run ui:scan` exits 0 on the view scope
+- [x] 3.6 `ui:scan` fails on a literal (probe file exits 1)
+- [x] 3.7 `ci.yml` has the `ui:scan` step; `package.json` has the script and lint-staged entry
+- [x] 3.8 `CLAUDE.md` UI section sits before the 10x-cli BEGIN marker
 
 #### Manual
 
-- [ ] 3.9 `/dev/ui` at desktop and 390 px shows all 7 states; screenshots saved
-- [ ] 3.10 Tabbing `/dev/ui` shows a visible ring on every control
-- [ ] 3.11 Zero events on `/`: empty card shows, map drags under it, card disappears after adding an event
-- [ ] 3.12 Forced load failure on `/`: only the error banner, no empty card
-- [ ] 3.13 Slow network: loading placeholder fills the map area, no layout jump
-- [ ] 3.14 During save, fields and tags can't be changed
-- [ ] 3.15 Signed out, `/dev/ui` redirects to `/auth/signin`
-- [ ] 3.16 Production preview, signed in: `/dev/ui` returns 404
+- [x] 3.9 `/dev/ui` at desktop and 390 px shows all 7 states; screenshots saved
+- [x] 3.10 Tabbing `/dev/ui` shows a visible ring on every control
+- [x] 3.11 Zero events on `/`: empty card shows, map drags under it, card disappears after adding an event
+- [x] 3.12 Forced load failure on `/`: only the error banner, no empty card
+- [x] 3.13 Slow network: loading placeholder fills the map area, no layout jump
+- [x] 3.14 During save, fields and tags can't be changed
+- [x] 3.15 Signed out, `/dev/ui` redirects to `/auth/signin`
+- [x] 3.16 Production preview, signed in: `/dev/ui` returns 404

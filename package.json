@@ -15,7 +15,8 @@
     "smoke:local": "node scripts/smoke.mjs --local",
     "rls-check": "node scripts/rls-check.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "ui:scan": "node scripts/ui-scan.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
@@ -72,6 +73,12 @@
     ],
     "*.{json,css,md}": [
       "prettier --write"
+    ],
+    "src/components/map/**/*.{ts,tsx,astro}": [
+      "node scripts/ui-scan.mjs"
+    ],
+    "src/pages/{index,dev/ui}.astro": [
+      "node scripts/ui-scan.mjs"
     ]
   },
   "overrides": {

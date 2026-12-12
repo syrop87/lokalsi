@@ -62,7 +62,16 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 
 ## CI
 
-GitHub Actions workflow (`.github/workflows/ci.yml`) runs lint + astro check + tests + build on every push and PR to main. Requires `SUPABASE_URL` and `SUPABASE_KEY` repository secrets for the build step.
+GitHub Actions workflow (`.github/workflows/ci.yml`) runs lint + ui:scan + astro check + tests + build on every push and PR to main. Requires `SUPABASE_URL` and `SUPABASE_KEY` repository secrets for the build step.
+
+## UI
+
+- **Tokens** live in `src/styles/global.css`: values in `:root`/`.dark` (tweakcn nature preset; raw copy in `context/archive/…/map-home-ui/` once archived), published to Tailwind via `@theme inline` as `var()` references only.
+- **Components** live in `src/components/ui/`: check there before creating one; add missing ones with `npx shadcn@latest add <name>`.
+- Views use no literal colours, Tailwind palette classes (`bg-blue-500`, `text-white`…) or px/rem arbitrary values (`-[12px]`); use role tokens (`bg-card`, `text-muted-foreground`, `border`…), and `--pin` for map markers.
+- Focus rings stay full opacity (`ring-ring`, `outline-ring`); never `ring-ring/50`.
+- `npm run ui:scan` (`scripts/ui-scan.mjs`, also in lint-staged and CI) enforces this on the map view; extend its scope when another view is cleaned.
+- The kitchen sink is `/dev/ui` (`src/pages/dev/ui.astro`, dev server only, 404 in production); add a state there when the map view gains one.
 
 <!-- BEGIN @przeprogramowani/10x-cli -->
 
