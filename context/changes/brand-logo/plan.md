@@ -226,15 +226,15 @@ The lockup SVG is about 5 KB and the favicons are a few KB each. `width`/`height
 
 #### Automated
 
-- [x] 2.1 UI scan passes with `Logo.astro` in scope: `npm run ui:scan`
-- [x] 2.2 Linting passes: `npm run lint`
-- [x] 2.3 Type check passes: `npx astro check`
-- [x] 2.4 Unit tests pass: `npm test`
-- [x] 2.5 Build passes: `npm run build`
+- [x] 2.1 UI scan passes with `Logo.astro` in scope: `npm run ui:scan` — 9d95ad9
+- [x] 2.2 Linting passes: `npm run lint` — 9d95ad9
+- [x] 2.3 Type check passes: `npx astro check` — 9d95ad9
+- [x] 2.4 Unit tests pass: `npm test` — 9d95ad9
+- [x] 2.5 Build passes: `npm run build` — 9d95ad9
 
 #### Manual
 
-- [x] 2.6 On `/`, the header shows the lockup crisp at 32 px tall. The "lokalsi" text sits visually centred on the pin (the first rendered check of the lockup's text-to-pin alignment).
-- [x] 2.7 At 360 px width, the lockup, the truncated email and "Wyloguj" fit on one line without overlap. The logo doesn't shrink.
-- [x] 2.8 Clicking the logo on `/wydarzenia/<id>` goes to `/`. Tabbing to it shows a visible focus outline.
-- [x] 2.9 `/dev/ui` default state shows the same lockup header
+- [x] 2.6 On `/`, the header shows the lockup crisp at 32 px tall. The "lokalsi" text sits visually centred on the pin (the first rendered check of the lockup's text-to-pin alignment). — 9d95ad9
+- [x] 2.7 At 360 px width, the lockup, the truncated email and "Wyloguj" fit on one line without overlap. The logo doesn't shrink. — 9d95ad9
+- [x] 2.8 Clicking the logo on `/wydarzenia/<id>` goes to `/`. Tabbing to it shows a visible focus outline. — 9d95ad9
+- [x] 2.9 `/dev/ui` default state shows the same lockup header — 9d95ad9
