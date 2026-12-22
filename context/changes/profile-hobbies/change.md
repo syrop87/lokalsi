@@ -1,7 +1,7 @@
 ---
 change_id: profile-hobbies
 title: Profile hobbies
-status: implementing
+status: implemented
 created: 2026-12-22
 updated: 2026-12-22
 archived_at: null

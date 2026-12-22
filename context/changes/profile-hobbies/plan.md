@@ -333,26 +333,26 @@ The migration only adds columns, so the current live code keeps working after `d
 
 #### Automated
 
-- [x] 3.1 Unit tests pass, including the profile link helper: `npm test`
-- [x] 3.2 Lint, type check and UI scan pass: `npm run lint`, `npx astro check` and `npm run ui:scan`
-- [x] 3.3 Smoke passes against a fresh local-env preview: `npm run smoke:local`
+- [x] 3.1 Unit tests pass, including the profile link helper: `npm test` — 10fca11
+- [x] 3.2 Lint, type check and UI scan pass: `npm run lint`, `npx astro check` and `npm run ui:scan` — 10fca11
+- [x] 3.3 Smoke passes against a fresh local-env preview: `npm run smoke:local` — 10fca11
 
 #### Manual
 
-- [x] 3.4 After sign-up the profile step appears, and both "Pomiń" and saving lead to the map
-- [x] 3.5 From an event, a participant's name opens their profile, and both the page's link and the browser's back button return to the event
-- [x] 3.6 The header fits on a narrow phone screen with a long email
-- [x] 3.7 New states look right in `/dev/ui`
+- [x] 3.4 After sign-up the profile step appears, and both "Pomiń" and saving lead to the map — 10fca11
+- [x] 3.5 From an event, a participant's name opens their profile, and both the page's link and the browser's back button return to the event — 10fca11
+- [x] 3.6 The header fits on a narrow phone screen with a long email — 10fca11
+- [x] 3.7 New states look right in `/dev/ui` — 10fca11
 
 ### Phase 4: Go live
 
 #### Automated
 
-- [ ] 4.1 CI is green on the pull request
-- [ ] 4.2 Two-user access check passes against hosted after the migration: `npm run rls-check`
+- [x] 4.1 CI is green on the pull request
+- [x] 4.2 Two-user access check passes against hosted after the migration: `npm run rls-check`
 
 #### Manual
 
-- [ ] 4.3 On the live site, one account saves a profile and a second account opens it from an event
-- [ ] 4.4 An existing account created before this change can save its profile
-- [ ] 4.5 Hosted `rls-check-*` test users are deleted from the Supabase console
+- [x] 4.3 On the live site, one account saves a profile and a second account opens it from an event
+- [x] 4.4 An existing account created before this change can save its profile
+- [x] 4.5 Hosted `rls-check-*` test users are deleted from the Supabase console
