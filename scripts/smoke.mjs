@@ -2,6 +2,8 @@
 // Zero dependencies on purpose. Run against a live server: BASE_URL=http://localhost:4321 node scripts/smoke.mjs
 
 import { randomUUID } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4321";
 const stamp = Date.now();
@@ -44,7 +46,6 @@ if (/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(BASE_URL) && process.env
   const file = isLocalRun ? ".dev.vars.local" : ".dev.vars";
   let url = "";
   try {
-    const { readFileSync } = await import("node:fs");
     url = /^SUPABASE_URL=(.*)$/m.exec(readFileSync(file, "utf8"))?.[1].trim() ?? "";
   } catch {
     // Without .dev.vars.local the dev server would fall back to .dev.vars (hosted), so a missing file is an error.
@@ -154,7 +155,71 @@ const onlyAuthorListed = (b) =>
   b.participants[0].isAuthor === true &&
   b.participants[0].name === displayName;
 
+// Anonymous route sweep (test-plan risk #7): every page and API route under src/pages/, including ones
+// added later, must answer an anonymous request with a redirect to sign-in (pages) or 401 (/api/*).
+// The public allowlist below must stay the same as PUBLIC_PATH_PREFIXES / PUBLIC_PATHS_EXACT in
+// src/middleware.ts: a route public there is skipped here, so widening one without the other shows up.
+const SWEEP_PUBLIC_RULES = {
+  prefixes: ["/auth/", "/_astro/", "/brand/"],
+  exact: [
+    "/api/auth/signin",
+    "/api/auth/signup",
+    "/api/auth/signout",
+    "/favicon.png",
+    "/favicon.svg",
+    "/apple-touch-icon.png",
+  ],
+};
+const SWEEP_PARAM_ID = "00000000-0000-4000-8000-000000000000";
+const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
+const isSweepPublic = (path) =>
+  SWEEP_PUBLIC_RULES.exact.includes(path) || SWEEP_PUBLIC_RULES.prefixes.some((p) => path.startsWith(p));
+
+// Read from the repo checkout (CI runs smoke from it); resolved from this file, not the cwd.
+function sweepRoutes() {
+  const pagesDir = join(import.meta.dirname, "..", "src", "pages");
+  const files = readdirSync(pagesDir, { recursive: true, withFileTypes: true })
+    .filter((d) => d.isFile() && /\.(astro|ts)$/.test(d.name) && !d.name.endsWith(".d.ts"))
+    .map((d) => join(d.parentPath, d.name));
+  const routes = [];
+  for (const file of files) {
+    const segments = relative(pagesDir, file).split(/[\\/]/);
+    // Astro does not route files or folders starting with "_".
+    if (segments.some((s) => s.startsWith("_"))) continue;
+    const parts = segments.map((s, i) => (i === segments.length - 1 ? s.replace(/\.(astro|ts)$/, "") : s));
+    if (parts.at(-1) === "index") parts.pop();
+    const path = "/" + parts.map((s) => (/^\[.+\]$/.test(s) ? SWEEP_PARAM_ID : s)).join("/");
+    if (isSweepPublic(path)) continue;
+    if (path.startsWith("/api/")) {
+      const source = readFileSync(file, "utf8");
+      const exported = HTTP_METHODS.filter((m) =>
+        new RegExp(`export\\s+(const\\s+${m}\\b|(async\\s+)?function\\s+${m}\\b)`).test(source),
+      );
+      routes.push({ path, api: true, methods: [...new Set(["GET", ...exported])] });
+    } else {
+      routes.push({ path, api: false, methods: ["GET"] });
+    }
+  }
+  return routes.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+const sweptRoutes = sweepRoutes();
+if (sweptRoutes.length === 0) {
+  console.error("Route sweep found no routes under src/pages/: the walk is broken.");
+  process.exit(1);
+}
+const sweepSteps = sweptRoutes.flatMap(({ path, api, methods }) =>
+  methods.map((method) => [
+    `sweep: anonymous ${method} ${path} is ${api ? "401" : "sent to signin"}`,
+    () => request(path, { method, cookies: new Map() }),
+    api ? { status: 401 } : { status: 302, location: "/auth/signin" },
+  ]),
+);
+console.log(`Route sweep: ${sweepSteps.length} anonymous request(s) across ${sweptRoutes.length} route(s)\n`);
+
 const steps = [
+  // Runs first, while no one is signed in (each request also uses its own empty jar).
+  ...sweepSteps,
   ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["sample api route rejects anonymous user", () => request("/api/nonexistent-probe"), { status: 401 }],
   // Brand assets must load signed out (sign-in page tab, link previews), not redirect to signin.

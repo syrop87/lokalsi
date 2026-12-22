@@ -364,25 +364,25 @@ The backfill makes every existing event's author a participant, with `joined_at`
 
 #### Automated
 
-- [x] 2.1 Lint, the UI token scan and type checks pass
-- [x] 2.2 Unit tests pass
-- [x] 2.3 Production build succeeds
-- [x] 2.4 Smoke still passes against the local preview
+- [x] 2.1 Lint, the UI token scan and type checks pass — 3113526
+- [x] 2.2 Unit tests pass — 3113526
+- [x] 2.3 Production build succeeds — 3113526
+- [x] 2.4 Smoke still passes against the local preview — 3113526
 
 #### Manual
 
-- [x] 2.5 B joins A's event on a phone viewport and the popup count goes from 1 to 2 without reload
-- [x] 2.6 A sees B on the list with "Jesteś autorem" and no button
-- [x] 2.7 B leaves and the list and count go back
-- [x] 2.8 A past event via link shows "Zapisy zamknięte" and no button
-- [x] 2.9 An offline join shows the error line and leaves the list unchanged
+- [x] 2.5 B joins A's event on a phone viewport and the popup count goes from 1 to 2 without reload — 3113526
+- [x] 2.6 A sees B on the list with "Jesteś autorem" and no button — 3113526
+- [x] 2.7 B leaves and the list and count go back — 3113526
+- [x] 2.8 A past event via link shows "Zapisy zamknięte" and no button — 3113526
+- [x] 2.9 An offline join shows the error line and leaves the list unchanged — 3113526
 - [ ] 2.10 New states look right on /dev/ui in light and dark mode with visible focus
 
 ### Phase 3: Access sweep and go live
 
 #### Automated
 
-- [ ] 3.1 Smoke passes, including the route sweep, with at least 8 routes swept
+- [x] 3.1 Smoke passes, including the route sweep, with at least 8 routes swept
 - [ ] 3.2 CI is green on the PR
 - [ ] 3.3 Hosted RLS check passes after supabase db push
 
@@ -391,4 +391,4 @@ The backfill makes every existing event's author a participant, with `joined_at`
 - [ ] 3.4 North star on hosted: B joins A's event and A sees B
 - [ ] 3.5 Hosted popup count matches the list
 - [ ] 3.6 Hosted rls-check test users deleted
-- [ ] 3.7 Test-plan Phase 3 is complete and §6.3 is filled in
+- [x] 3.7 Test-plan Phase 3 is complete and §6.3 is filled in

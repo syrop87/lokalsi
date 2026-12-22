@@ -6,7 +6,7 @@
 >
 > Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
 >
-> Last updated: 2026-12-11
+> Last updated: 2026-12-22
 
 ## 1. Strategy
 
@@ -81,7 +81,7 @@ runner in place.
 | --- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------ | ----------- | ---------------------------------------------------- |
 | 1   | Test runner bootstrap            | Install and configure Vitest for Astro/Workers, `npm test` in CI, one seed test on existing code, cookbook §6.1 — so S-03 can be built test-first | enables #1, #3 | unit (seed), CI gate                 | complete    | context/archive/2026-12-04-testing-runner-bootstrap/ |
 | 2   | Event time and place correctness | Prove events keep their Warsaw date/time, upcoming boundary and location, and the server rejects bad input — built test-first inside S-03         | #1, #3         | unit + integration                   | complete    | context/changes/post-event-on-map/                   |
-| 3   | Access and privacy               | Prove the author-only rule, no email leakage and the login wall on every new route                                                                | #2, #6, #7     | integration (two-user checks), smoke | not started | —                                                    |
+| 3   | Access and privacy               | Prove the author-only rule, no email leakage and the login wall on every new route                                                                | #2, #6, #7     | integration (two-user checks), smoke | complete    | context/changes/join-event/                          |
 | 4   | Deploy pipeline safety           | Prove production gets only CI-green `main`, with matching hosted migrations and a passing live smoke                                              | #4             | CI gate, post-deploy smoke, runbook  | not started | —                                                    |
 | 5   | Cancellation lifecycle           | Prove who sees a cancelled event, with its message, and until when                                                                                | #5             | integration                          | not started | —                                                    |
 
@@ -116,7 +116,7 @@ two zero-dependency check scripts run in CI.
 | auth-flow smoke                           | CI (smoke job)           | required                  | broken login wall on existing routes             |
 | RLS two-user check                        | CI (smoke job)           | required                  | author-only rule regressions on `profiles`       |
 | unit + integration (`npm test`)           | local + CI (`ci` job)    | required                  | logic regressions in time, place and validation  |
-| route anonymity sweep + email-leak checks | CI (smoke job)           | required after §3 Phase 3 | unauthenticated routes, PII in responses         |
+| route anonymity sweep + email-leak checks | CI (smoke job)           | required (active)         | unauthenticated routes, PII in responses         |
 | deploy-from-main + hosted migration check | CI / deploy path         | required after §3 Phase 4 | wrong build or schema mismatch in production     |
 | post-deploy live smoke                    | after deploy             | required after §3 Phase 4 | environment-specific failures on the live Worker |
 
@@ -162,7 +162,33 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 ### 6.3 Adding an access or privacy check
 
-- TBD — see §3 Phase 3 (two-user "B cannot change A's row" pattern asserting on the row, anonymous route sweep, email-leak check as a second user).
+- Two-user "B cannot change A's row": `rls-check` signs up users A and B
+  (plus an anonymous visitor) and drives PostgREST directly with each
+  token. Every blocked write is followed by a re-read that asserts the row
+  is unchanged or still there; RLS filters silently (a blocked `delete`
+  returns 0 rows, not an error), so never assert on the status code alone.
+  Cover each operation separately (insert as someone else, update, delete
+  someone else's row, the rule's own exception such as the author leaving)
+  and the time rules with a row inserted directly in the past or a few
+  seconds ahead.
+- No email anywhere: views and DTOs are checked against an exact key list
+  (`CREATOR_VIEW_KEYS`, `PARTICIPANT_VIEW_KEYS` in `rls-check`;
+  `EVENT_DTO_KEYS`, `PARTICIPATION_KEYS`, `PARTICIPANT_KEYS` in smoke), and
+  the serialized body is string-searched for every test user's email. A new
+  field means updating the key list on purpose.
+- Second user in smoke: `request`/`requestJson` take a `cookies` jar; the
+  default `jar` is the first user's, `jar2` the second's. Sign the second
+  user up and in with `cookies: jar2`, then act as them on the first user's
+  data.
+- Login wall: the anonymous route sweep at the top of smoke walks
+  `src/pages/` (`[param]` → a fixed uuid, `index` → its folder, `_*`
+  skipped), skips paths in `SWEEP_PUBLIC_RULES` (kept equal to the
+  allowlist in `src/middleware.ts`), and expects 302 to `/auth/signin` for
+  pages and 401 for `/api/*` on GET plus every exported method. New routes
+  are covered without editing smoke; a new public route needs both lists
+  changed. It fails if it finds zero routes and prints the swept count.
+- Examples: `scripts/rls-check.mjs` (profiles, events and participants
+  steps), `scripts/smoke.mjs` (sweep, participation steps).
 
 ### 6.4 Adding a deploy-safety check
 
@@ -184,6 +210,13 @@ the relevant rollout phase ships; before that, the sub-section reads
   `formatEventDate`, `isInsideArea`, `parseCreateEvent` and the tag list vs
   the migration; `rls-check` covers `events` RLS and the upcoming boundary;
   `smoke` covers `POST /api/events` read-back, per-field 400s and 401.
+- 2026-12-22 — Phase 3 (access and privacy), inside `join-event`:
+  `rls-check` covers `event_participants` (only yourself, only before the
+  start, the author never leaves, no duplicates) and the names view with
+  exact keys and no email; smoke gained per-user cookie jars, a second
+  user joining and leaving, the email string search and the anonymous
+  route sweep (11 requests across 7 routes at close). The sweep and
+  email-leak gate is now required in the CI smoke job.
 
 ## 7. What We Deliberately Don't Test
 
