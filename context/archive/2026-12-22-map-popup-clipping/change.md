@@ -1,10 +1,10 @@
 ---
 change_id: map-popup-clipping
 title: Map popup clipping
-status: implemented
+status: archived
 created: 2026-12-22
 updated: 2026-12-22
-archived_at: null
+archived_at: 2026-12-22T14:33:39Z
 ---
 
 ## Notes
