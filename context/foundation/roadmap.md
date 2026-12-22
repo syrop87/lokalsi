@@ -44,7 +44,7 @@ A person new to an area has no way to reach neighbours they don't know yet, so t
 | S-03 | post-event-on-map          | post an event with a map pin and see it on the neighbourhood map            | S-01, F-01    | FR-004, FR-006, FR-014  | done     |
 | S-04 | event-details              | open a pin and see the event's details and who created it                   | S-03          | FR-005, US-01           | done |
 | S-05 | join-event                 | join and leave a neighbour's event and see who has joined                   | S-04          | FR-008, FR-009, FR-010, US-01 | done |
-| S-02 | profile-hobbies            | write a self-description and choose hobbies in my profile                   | S-01, F-01    | FR-003, FR-013          | in-progress |
+| S-02 | profile-hobbies            | write a self-description and choose hobbies in my profile                   | S-01, F-01    | FR-003, FR-013          | done     |
 | S-06 | recommended-pins           | see events matching my hobbies as distinct pins on the map                  | S-02, S-03    | FR-015, US-01           | proposed |
 | S-07 | cancel-event-with-message  | cancel my own event with a message that joiners still see until its date    | S-05          | FR-007, US-01           | proposed |
 
@@ -144,7 +144,7 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 - **Blockers:** —
 - **Unknowns:** — (tag list resolved 2026-12-04: the 15 hobby slugs in `src/lib/tags.ts` `HOBBY_TAG_SLUGS`, shared with events)
 - **Risk:** Off the north-star path, so sequenced after it; the participant list in S-05 shows names without profile links until this lands. No backfill is needed: `20261211140000_event_authors.sql` already gave every existing account a `profiles` row, and the trigger covers new sign-ups.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-06: Recommended pins
 
@@ -212,3 +212,4 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 - **S-03: user can post an event with title, description, date/time, tags and a pin on the neighbourhood map, and see upcoming events as pins** — Archived 2026-12-11 → `context/archive/2026-12-04-post-event-on-map/`. Lesson: "Set table privileges explicitly in every migration" (`context/foundation/lessons.md`).
 - **S-04: user can open a pin and see the event's details, including who created it.** — Archived 2026-12-11 → `context/archive/2026-12-11-event-details/`. Lesson: —.
 - **S-05: user can join and leave a neighbour's event, the author is automatically a participant, and everyone logged in sees participants by name with their self-description** — Archived 2026-12-22 → `context/archive/2026-12-22-join-event/`. Lesson: "Agents run the app as a local-env build + preview, never the dev server" (`context/foundation/lessons.md`).
+- **S-02: user can write a short self-description and choose hobbies from the fixed tag list in their profile.** — Archived 2026-12-22 → `context/archive/2026-12-22-profile-hobbies/`. Lesson: —.
