@@ -39,6 +39,13 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 - API endpoints: `src/pages/api/auth/{signin,signup,signout}.ts`
 - Auth pages: `src/pages/auth/{signin,signup,confirm-email}.astro`
 - Logged-in home: `src/pages/index.astro`
+- Sign-up with a session redirects once to `/profil?start=1` (optional profile step), otherwise to `/auth/confirm-email`.
+
+### Profile pages
+
+- `src/pages/profil/index.astro` — the signed-in user's own form (name, self-description, hobbies), saved through `PUT /api/profile`.
+- `src/pages/profil/[id].astro` — read-only profile, linked from an event's participant list; `?next=` leads back to the event.
+- `src/pages/profil/imie.astro` — the name gate's page, for accounts without a name.
 
 ### Key conventions
 
@@ -70,7 +77,7 @@ GitHub Actions workflow (`.github/workflows/ci.yml`) runs lint + ui:scan + astro
 - **Components** live in `src/components/ui/`: check there before creating one; add missing ones with `npx shadcn@latest add <name>`.
 - Views use no literal colours, Tailwind palette classes (`bg-blue-500`, `text-white`…) or px/rem arbitrary values (`-[12px]`); use role tokens (`bg-card`, `text-muted-foreground`, `border`…), and `--pin` for map markers.
 - Focus rings stay full opacity (`ring-ring`, `outline-ring`); never `ring-ring/50`.
-- `npm run ui:scan` (`scripts/ui-scan.mjs`, also in lint-staged and CI) enforces this on the map view; extend its scope when another view is cleaned.
+- `npm run ui:scan` (`scripts/ui-scan.mjs`, also in lint-staged and CI) enforces this on the map view, the profile pages (not `/profil/imie`) and `src/components/{map,profile,form}/`; extend its scope when another view is cleaned.
 - The kitchen sink is `/dev/ui` (`src/pages/dev/ui.astro`, dev server only, 404 in production); add a state there when the map view gains one.
 
 <!-- BEGIN @przeprogramowani/10x-cli -->

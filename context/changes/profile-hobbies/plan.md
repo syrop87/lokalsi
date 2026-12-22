@@ -317,32 +317,32 @@ The migration only adds columns, so the current live code keeps working after `d
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: `npm test`
-- [x] 2.2 Lint and type check pass: `npm run lint` and `npx astro check`
-- [x] 2.3 UI scan passes: `npm run ui:scan`
-- [x] 2.4 Local-env build succeeds: `CLOUDFLARE_ENV=local npm run build`
-- [x] 2.5 Smoke passes against the local preview: `npm run smoke:local`
+- [x] 2.1 Unit tests pass: `npm test` — 1db62eb
+- [x] 2.2 Lint and type check pass: `npm run lint` and `npx astro check` — 1db62eb
+- [x] 2.3 UI scan passes: `npm run ui:scan` — 1db62eb
+- [x] 2.4 Local-env build succeeds: `CLOUDFLARE_ENV=local npm run build` — 1db62eb
+- [x] 2.5 Smoke passes against the local preview: `npm run smoke:local` — 1db62eb
 
 #### Manual
 
-- [x] 2.6 On a phone-sized screen, name, description and hobbies can be edited, saved and seen again after a reload
-- [x] 2.7 Validation errors appear next to their field and typed values are kept
-- [x] 2.8 The create-event form looks and works as before
+- [x] 2.6 On a phone-sized screen, name, description and hobbies can be edited, saved and seen again after a reload — 1db62eb
+- [x] 2.7 Validation errors appear next to their field and typed values are kept — 1db62eb
+- [x] 2.8 The create-event form looks and works as before — 1db62eb
 
 ### Phase 3: Links and sign-up step
 
 #### Automated
 
-- [ ] 3.1 Unit tests pass, including the profile link helper: `npm test`
-- [ ] 3.2 Lint, type check and UI scan pass: `npm run lint`, `npx astro check` and `npm run ui:scan`
-- [ ] 3.3 Smoke passes against a fresh local-env preview: `npm run smoke:local`
+- [x] 3.1 Unit tests pass, including the profile link helper: `npm test`
+- [x] 3.2 Lint, type check and UI scan pass: `npm run lint`, `npx astro check` and `npm run ui:scan`
+- [x] 3.3 Smoke passes against a fresh local-env preview: `npm run smoke:local`
 
 #### Manual
 
-- [ ] 3.4 After sign-up the profile step appears, and both "Pomiń" and saving lead to the map
-- [ ] 3.5 From an event, a participant's name opens their profile, and both the page's link and the browser's back button return to the event
-- [ ] 3.6 The header fits on a narrow phone screen with a long email
-- [ ] 3.7 New states look right in `/dev/ui`
+- [x] 3.4 After sign-up the profile step appears, and both "Pomiń" and saving lead to the map
+- [x] 3.5 From an event, a participant's name opens their profile, and both the page's link and the browser's back button return to the event
+- [x] 3.6 The header fits on a narrow phone screen with a long email
+- [x] 3.7 New states look right in `/dev/ui`
 
 ### Phase 4: Go live
 

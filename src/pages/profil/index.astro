@@ -18,11 +18,21 @@ if (user && supabase) {
     console.error("getProfile failed", error);
   }
 }
+
+// Right after sign-up (redirect from /api/auth/signup): an optional step on the way to the map.
+const isStart = Astro.url.searchParams.get("start") === "1";
 ---
 
-<ProfilePage title="Twój profil" backHref="/" backLabel="Wróć do mapy">
+<ProfilePage title="Twój profil" backHref="/" backLabel={isStart ? "Pomiń" : "Wróć do mapy"}>
   {profile ? (
-    <ProfileForm client:load profile={profile} />
+    <>
+      {isStart && (
+        <p class="text-sm text-muted-foreground">
+          Witaj w Lokalsi! Napisz sąsiadom kilka słów o sobie i wybierz swoje hobby. Możesz to też zrobić później.
+        </p>
+      )}
+      <ProfileForm client:load profile={profile} continueTo={isStart ? "/" : undefined} />
+    </>
   ) : (
     <p role="alert" class="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
       Nie udało się wczytać profilu. Odśwież stronę.

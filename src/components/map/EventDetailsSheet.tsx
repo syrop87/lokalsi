@@ -56,6 +56,7 @@ export default function EventDetailsSheet({ event, onClose, onParticipationChang
               <TagList tags={current.tags} />
               <p className="text-sm break-words whitespace-pre-line">{current.description}</p>
               <ParticipantsSection
+                eventId={current.id}
                 status={participation.status}
                 data={participation.data}
                 onRetry={participation.reload}
@@ -102,15 +103,16 @@ export default function EventDetailsSheet({ event, onClose, onParticipationChang
 }
 
 interface ParticipantsSectionProps {
+  eventId: string;
   status: ParticipantsStatus;
   data: ParticipationDTO | null;
   onRetry: () => void;
 }
 
 /** The participant list, or its loading / error line. Exported for the /dev/ui kitchen sink. */
-export function ParticipantsSection({ status, data, onRetry }: ParticipantsSectionProps) {
+export function ParticipantsSection({ eventId, status, data, onRetry }: ParticipantsSectionProps) {
   // A failed join or leave keeps the last list, so data wins over the load status.
-  if (data) return <ParticipantList participants={data.participants} />;
+  if (data) return <ParticipantList eventId={eventId} participants={data.participants} />;
   if (status === "error") {
     return (
       <div role="status" className="flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm">

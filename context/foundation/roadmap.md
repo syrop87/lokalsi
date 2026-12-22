@@ -143,7 +143,7 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 - **Parallel with:** S-03, S-04, S-05
 - **Blockers:** —
 - **Unknowns:** — (tag list resolved 2026-12-04: the 15 hobby slugs in `src/lib/tags.ts` `HOBBY_TAG_SLUGS`, shared with events)
-- **Risk:** Off the north-star path, so sequenced after it; the participant list in S-05 shows names only until this lands. Existing accounts have no `profiles` row (the trigger only covers sign-ups after F-01's migration reached hosted on 2026-12-11), so this slice needs a backfill.
+- **Risk:** Off the north-star path, so sequenced after it; the participant list in S-05 shows names without profile links until this lands. No backfill is needed: `20261211140000_event_authors.sql` already gave every existing account a `profiles` row, and the trigger covers new sign-ups.
 - **Status:** in-progress
 
 ### S-06: Recommended pins
@@ -179,7 +179,7 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 | S-03       | post-event-on-map         | Post an event with a map pin                            | done                  | Archived 2026-12-11                        |
 | S-04       | event-details             | Event details with creator                              | yes                   | Run `/10x-plan event-details` (north star) |
 | S-05       | join-event                | Join/leave an event and list participants               | done                  | Archived 2026-12-22                        |
-| S-02       | profile-hobbies           | Profile self-description and hobbies                    | yes                   | Run `/10x-plan profile-hobbies`; backfill profiles |
+| S-02       | profile-hobbies           | Profile self-description and hobbies                    | yes                   | Run `/10x-plan profile-hobbies`            |
 | S-06       | recommended-pins          | Distinct pins for hobby-matching events                 | no                    | Needs S-02                                 |
 | S-07       | cancel-event-with-message | Author cancels event with a message                     | no                    | Needs S-05                                 |
 

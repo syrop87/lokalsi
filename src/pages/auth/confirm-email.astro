@@ -1,7 +1,8 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 
-// MVP test phase: Supabase email confirmation is OFF, so accounts are active immediately.
+// MVP test phase: Supabase email confirmation is OFF, so sign-up returns a session and leads to /profil?start=1;
+// people are sent here only when it returns no session.
 // When re-enabling confirmation, restore the "Check your email" message (see context/deployment/deploy-plan.md).
 const content = {
   emoji: "✅",

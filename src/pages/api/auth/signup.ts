@@ -17,11 +17,16 @@ export const POST: APIRoute = async (context) => {
     return context.redirect(`/auth/signup?error=${encodeURIComponent(SUPABASE_NOT_CONFIGURED_MESSAGE)}`);
   }
   // The handle_new_user trigger copies display_name from the user metadata into profiles.
-  const { error } = await supabase.auth.signUp({ email, password, options: { data: { display_name: displayName } } });
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { display_name: displayName } },
+  });
 
   if (error) {
     return context.redirect(`/auth/signup?error=${encodeURIComponent(polishAuthError(error, "signup"))}`);
   }
 
-  return context.redirect("/auth/confirm-email");
+  // Signed in already: offer the profile once. No session means the email must be confirmed first.
+  return context.redirect(data.session ? "/profil?start=1" : "/auth/confirm-email");
 };

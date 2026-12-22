@@ -221,6 +221,14 @@ the relevant rollout phase ships; before that, the sub-section reads
   before merge; an agent-run `npm run build` without `CLOUDFLARE_ENV=local`
   pointed smoke at hosted (lessons.md); this PC's clock ran ~3 s ahead of
   hosted, so time-boundary checks need a margin against the database clock.
+- 2026-12-22 — S-02 (`profile-hobbies`), outside the phased rollout: Vitest
+  tables for `parseProfile`, its limits vs the migration, and
+  `participantProfilePath`; `rls-check` covers owner-only writes to `bio`
+  and `hobbies` and the database limits; `smoke` covers saving and reading
+  back, per-field 400s, the second user's view without an account email,
+  404s and the sign-up step (`/profil?start=1`). Smoke signs out after
+  sign-up, so the later signed-in steps rest on sign-in. An email typed
+  into a self-description is allowed: leak checks search for account emails.
 
 ## 7. What We Deliberately Don't Test
 

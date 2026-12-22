@@ -12,9 +12,21 @@ import { BIO_MAX_LENGTH, type ProfileErrors, type ProfileField } from "@/lib/pro
 import { HOBBY_TAG_SLUGS } from "@/lib/tags";
 import type { ProfileDTO, TagSlug } from "@/types";
 
-/** The signed-in user's own profile, saved without leaving the page. */
-export default function ProfileForm({ profile }: { profile: ProfileDTO }) {
+interface ProfileFormProps {
+  profile: ProfileDTO;
+  /** Page to open after a successful save; without it, saving stays on the page. */
+  continueTo?: string;
+}
+
+/** The signed-in user's own profile. */
+export default function ProfileForm({ profile, continueTo }: ProfileFormProps) {
   const form = useProfileForm(profile);
+
+  const handleSubmit = async () => {
+    const saved = await form.save();
+    if (saved && continueTo) window.location.assign(continueTo);
+  };
+
   return (
     <ProfileFormFields
       values={form.values}
@@ -23,7 +35,7 @@ export default function ProfileForm({ profile }: { profile: ProfileDTO }) {
       formError={form.formError}
       onChange={form.update}
       onToggleHobby={form.toggleHobby}
-      onSubmit={() => void form.save()}
+      onSubmit={() => void handleSubmit()}
     />
   );
 }

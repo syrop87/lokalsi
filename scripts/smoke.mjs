@@ -257,8 +257,20 @@ const steps = [
   [
     "signup creates account",
     () => request("/api/auth/signup", { method: "POST", form: { email, password, display_name: displayName } }),
-    { status: 302, location: "/auth/confirm-email" },
+    { status: 302, exactLocation: "/profil?start=1" },
   ],
+  [
+    "the session from sign-up opens the profile step",
+    () => request("/profil?start=1"),
+    { status: 200, html: (h) => h.includes("Witaj w Lokalsi!") && h.includes("Pomiń") && h.includes(displayName) },
+  ],
+  // Drops the sign-up session, so the signed-in steps below rest on the sign-in steps.
+  [
+    "signout ends the session from sign-up",
+    () => request("/api/auth/signout", { method: "POST" }),
+    { status: 302, location: "/" },
+  ],
+  ["home redirects after leaving the sign-up session", () => request("/"), { status: 302, location: "/auth/signin" }],
   [
     "signin rejects wrong password",
     () => request("/api/auth/signin", { method: "POST", form: { email, password: "wrong" } }),
@@ -277,7 +289,7 @@ const steps = [
   [
     "signin accepts correct password",
     () => request("/api/auth/signin", { method: "POST", form: { email, password } }),
-    { status: 302, location: "/" },
+    { status: 302, exactLocation: "/" },
   ],
   [
     "events api stores exactly what was sent",
@@ -356,12 +368,12 @@ const steps = [
         form: { email: email2, password, display_name: displayName2 },
         cookies: jar2,
       }),
-    { status: 302, location: "/auth/confirm-email" },
+    { status: 302, exactLocation: "/profil?start=1" },
   ],
   [
     "second user signs in",
     () => request("/api/auth/signin", { method: "POST", form: { email: email2, password }, cookies: jar2 }),
-    { status: 302, location: "/" },
+    { status: 302, exactLocation: "/" },
   ],
   [
     "participants: the second user joins",
@@ -443,7 +455,7 @@ const steps = [
   [
     "own profile page is filled with the saved description",
     () => request("/profil"),
-    { status: 200, html: (h) => h.includes("Twój profil") && h.includes("Gram w kosza.") },
+    { status: 200, html: (h) => h.includes("Twój profil") && h.includes("Gram w kosza.") && !h.includes("Pomiń") },
   ],
   [
     "profile api rejects an invalid name",
@@ -509,7 +521,11 @@ const steps = [
     { status: 302, exactLocation: eventPath },
   ],
   ["named user is sent away from the name page", () => request("/profil/imie"), { status: 302, exactLocation: "/" }],
-  ["home renders for signed-in user", () => request("/"), { status: 200 }],
+  [
+    "home renders for signed-in user, with a link to their profile",
+    () => request("/"),
+    { status: 200, html: (h) => h.includes('href="/profil"') },
+  ],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, location: "/" }],
   ["home redirects after signout", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["events api rejects anonymous user", () => requestJson("/api/events", { json: validEvent }), { status: 401 }],

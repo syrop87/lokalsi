@@ -9,8 +9,14 @@ import path from "node:path";
 // Paths are repo-relative, whatever directory the script is started from.
 const ROOT = path.resolve(import.meta.dirname, "..");
 process.chdir(ROOT);
-const SCOPE_FILES = ["src/pages/index.astro", "src/pages/dev/ui.astro", "src/components/Logo.astro"];
-const SCOPE_DIR = "src/components/map";
+const SCOPE_FILES = [
+  "src/pages/index.astro",
+  "src/pages/dev/ui.astro",
+  "src/pages/profil/index.astro",
+  "src/pages/profil/[id].astro",
+  "src/components/Logo.astro",
+];
+const SCOPE_DIRS = ["src/components/map", "src/components/profile", "src/components/form"];
 const SCOPE_EXT = /\.(ts|tsx|astro)$/;
 
 // The /10x-ui hardcoded-value regex.
@@ -23,13 +29,13 @@ function normalise(file) {
 }
 
 function inScope(rel) {
-  return SCOPE_FILES.includes(rel) || (rel.startsWith(`${SCOPE_DIR}/`) && SCOPE_EXT.test(rel));
+  return SCOPE_FILES.includes(rel) || (SCOPE_DIRS.some((dir) => rel.startsWith(`${dir}/`)) && SCOPE_EXT.test(rel));
 }
 
 function defaultScope() {
-  const dirFiles = readdirSync(SCOPE_DIR, { recursive: true })
-    .map((entry) => `${SCOPE_DIR}/${String(entry).split(path.sep).join("/")}`)
-    .filter((rel) => SCOPE_EXT.test(rel));
+  const dirFiles = SCOPE_DIRS.flatMap((dir) =>
+    readdirSync(dir, { recursive: true }).map((entry) => `${dir}/${String(entry).split(path.sep).join("/")}`),
+  ).filter((rel) => SCOPE_EXT.test(rel));
   return [...SCOPE_FILES, ...dirFiles];
 }
 
