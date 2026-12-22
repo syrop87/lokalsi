@@ -185,7 +185,7 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 
 ## Known Issues
 
-- **Desktop: popups of pins near the top edge of the map are cut off** (found 2026-12-11, after S-04). On desktop, a pin in the upper part of the map opens a popup that does not fit; dragging the map down to reveal it snaps back. Likely cause: `src/components/map/EventMap.tsx` sets `maxBounds={MAX_BOUNDS}` with `maxBoundsViscosity={1}`, so neither dragging nor Leaflet's popup auto-pan can move past the Włochy bounds. Options: pad the bounds (at least on the top side), lower the viscosity, or open the popup below the pin. Check that the phone layout and the details sheet still behave. Not tied to a roadmap item; open it as a small fix change (e.g. `/10x-new map-popup-clipping` on `feat/map-popup-clipping`).
+- ~~**Desktop: popups of pins near the top edge of the map are cut off**~~ (found 2026-12-11, after S-04) — Fixed 2026-12-22 in `map-popup-clipping`. Cause: Leaflet panned to fit the popup, then `maxBounds` pulled the map back when that pan ended; on large screens the view is bigger than the bounds, so the map was held centred. `src/components/map/EventMap.tsx` now lifts the bounds while a popup is open and restores them when it closes.
 
 ## Open Roadmap Questions
 
