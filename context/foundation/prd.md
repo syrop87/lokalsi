@@ -64,7 +64,7 @@ MVP flow:
 #### Acceptance Criteria
 - The map shows only upcoming events; past events are hidden
 - The event details show who created the event
-- The list of participants is visible to every logged-in user, each shown by name with the self-description from their profile
+- The list of participants is visible to every logged-in user, each shown by name; the name links to their profile, which has the self-description
 - The author is listed among the participants of their own event
 - The newcomer can leave the event again
 - If the author cancels the event, the newcomer still sees it marked as cancelled, with the author's message, until its original date passes
@@ -85,6 +85,8 @@ MVP flow:
   > name tells a newcomer nothing"). No counter-argument selected; user clarified that
   > the self-description is part of the user profile visible to others, not something
   > entered separately for each event.
+  > Clarified 2026-12-22 (S-02 planning): the text is free-form, so users may put
+  > contact details in it if they choose.
 
 ### Map and events
 - FR-004: User can see a map of the neighbourhood with pins for upcoming events. Priority: must-have
@@ -116,10 +118,12 @@ MVP flow:
   > Socrates: Counter-argument considered: "the author can't leave their own event."
   > Resolution: reworded; the author's only way out is cancelling the event with a
   > message (FR-007).
-- FR-010: User can see who has joined an event, each participant shown by name with the self-description from their profile. Priority: must-have
+- FR-010: User can see who has joined an event, each participant shown by name, with the name linking to their profile, where the self-description is. Priority: must-have
   > Socrates: Counter-argument considered: "names alone say little." Resolution:
   > reworded so the list shows the self-description, taken from the user profile
   > rather than entered per event.
+  > Revised 2026-12-22 (S-02 planning): the list shows names only, each linking to
+  > the profile page with the self-description, so the list stays short on a phone.
 - FR-011: Author can set an optional participant limit on their event; the author counts toward the limit. Priority: nice-to-have
   > Socrates: No counter-argument; it stands as written.
 - FR-012: User who joined an event is notified by email, with the author's message, when the author cancels it. Priority: nice-to-have
@@ -127,8 +131,10 @@ MVP flow:
   > challenged separately.
 
 ### Recommendations
-- FR-013: User can list several hobbies in their profile, chosen from a fixed list of tags (without "other"). Priority: must-have
+- FR-013: User can list several hobbies in their profile, chosen from a fixed list of tags (without "other"); the hobbies are visible to every logged-in user. Priority: must-have
   > Socrates: Added in Phase 5 as part of the domain rule; not challenged separately.
+  > Clarified 2026-12-22 (S-02 planning): hobbies are shown on the profile page to
+  > all logged-in users.
 - FR-014: Author can give an event one or more tags from the same fixed list, plus "other". Priority: must-have
   > Socrates: Added in Phase 5 as part of the domain rule; not challenged separately.
 - FR-015: User can see recommended events — those with a tag matching one of their hobbies — marked on the map with a distinct pin. Priority: must-have
@@ -137,7 +143,7 @@ MVP flow:
 ## Non-Functional Requirements
 
 - Every step of the main flow (sign up, see the map, open an event, join) is completable on a phone screen in the two mainstream mobile browsers.
-- No user's email address is ever visible to another user; other users see only the name and the profile self-description.
+- The app never reveals an account's email address to another user; other logged-in users see only the name, the self-description and the hobbies. Users may type contact details, an email included, into their own self-description. (Revised 2026-12-22, S-02 planning.)
 - A user who asks to leave has their account and data removed on request, within 30 days. (The 30-day figure was an example offered during shaping; to be confirmed — see Open Questions.)
 - Past events and their participant lists are kept indefinitely after they disappear from the map, except for the data of a user who asks to be removed.
 - All interface text, the tag list, and dates and times are shown in Polish, in Polish formats.

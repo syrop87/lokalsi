@@ -1,0 +1,41 @@
+---
+import ProfileForm from "@/components/profile/ProfileForm";
+import ProfilePage from "@/components/profile/ProfilePage.astro";
+import { getProfile } from "@/lib/services/profiles";
+import { createClient } from "@/lib/supabase";
+import type { ProfileDTO } from "@/types";
+
+// Without the stored values there is no form: saving an empty one would wipe the profile.
+let profile: ProfileDTO | null = null;
+const { user } = Astro.locals;
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+if (user && supabase) {
+  try {
+    profile = await getProfile(supabase, user.id);
+  } catch (error) {
+    // The user sees a notice; the cause must still reach the Worker logs.
+    // eslint-disable-next-line no-console
+    console.error("getProfile failed", error);
+  }
+}
+
+// Right after sign-up (redirect from /api/auth/signup): an optional step on the way to the map.
+const isStart = Astro.url.searchParams.get("start") === "1";
+---
+
+<ProfilePage title="Twój profil" backHref="/" backLabel={isStart ? "Pomiń" : "Wróć do mapy"}>
+  {profile ? (
+    <>
+      {isStart && (
+        <p class="text-sm text-muted-foreground">
+          Witaj w Lokalsi! Napisz sąsiadom kilka słów o sobie i wybierz swoje hobby. Możesz to też zrobić później.
+        </p>
+      )}
+      <ProfileForm client:load profile={profile} continueTo={isStart ? "/" : undefined} />
+    </>
+  ) : (
+    <p role="alert" class="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+      Nie udało się wczytać profilu. Odśwież stronę.
+    </p>
+  )}
+</ProfilePage>

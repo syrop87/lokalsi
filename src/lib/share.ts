@@ -3,6 +3,11 @@ export function eventPath(id: string): string {
   return `/wydarzenia/${encodeURIComponent(id)}`;
 }
 
+/** A participant's profile, opened from an event: `next` is the way back to that event. */
+export function participantProfilePath(userId: string, eventId: string): string {
+  return `/profil/${encodeURIComponent(userId)}?next=${encodeURIComponent(eventPath(eventId))}`;
+}
+
 /** The absolute link to share; built from the id, never read from the address bar. */
 export function eventShareUrl(origin: string, id: string): string {
   return `${origin}${eventPath(id)}`;

@@ -74,10 +74,10 @@
     "*.{json,css,md}": [
       "prettier --write"
     ],
-    "src/components/map/**/*.{ts,tsx,astro}": [
+    "src/components/{map,profile,form}/**/*.{ts,tsx,astro}": [
       "node scripts/ui-scan.mjs"
     ],
-    "src/pages/{index,dev/ui}.astro": [
+    "src/pages/{index,dev/ui,profil/*}.astro": [
       "node scripts/ui-scan.mjs"
     ]
   },

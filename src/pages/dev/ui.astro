@@ -1,12 +1,14 @@
 ---
-// Dev-only kitchen sink: every piece of the map view in all 7 states. Vite replaces import.meta.env.DEV at
-// build time, so production builds always answer 404. Still behind the normal login (middleware runs first).
+// Dev-only kitchen sink: every piece of the map view in all 7 states, and the profile form. Vite replaces
+// import.meta.env.DEV at build time, so production builds always answer 404. Still behind the normal login
+// (middleware runs first).
 if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 
 import Layout from "@/layouts/Layout.astro";
 import CreateEventFormDemo from "@/components/dev/CreateEventFormDemo";
+import ProfileFormDemo from "@/components/dev/ProfileFormDemo";
 import Logo from "@/components/Logo.astro";
-import { FieldError } from "@/components/map/CreateEventSheet";
+import FieldError from "@/components/form/FieldError";
 import { ActionError, ParticipantsSection, ParticipationAction } from "@/components/map/EventDetailsSheet";
 import EventPopupContent from "@/components/map/EventPopupContent";
 import MapEmptyState from "@/components/map/MapEmptyState";
@@ -19,6 +21,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Toggle } from "@/components/ui/toggle";
+import { cn } from "@/lib/utils";
+import type { ProfileFormValues } from "@/components/hooks/useProfileForm";
 import type { EventDTO, ParticipantDTO } from "@/types";
 
 const fixtureEvent: EventDTO = {
@@ -66,6 +70,12 @@ const fixtureParticipants: ParticipantDTO[] = [
 ];
 const participationStates = ["can-join", "can-leave", "author", "closed"] as const;
 
+const fixtureProfile: ProfileFormValues = {
+  name: "Ania",
+  bio: "Od niedawna mieszkam we Włochach.\nSzukam kogoś do wspólnego biegania.",
+  hobbies: ["bieganie", "joga"],
+};
+
 const noop = () => undefined;
 const buttonVariantNames = ["default", "secondary", "outline", "ghost", "link", "destructive"] as const;
 const sections = "space-y-4 border-b p-4";
@@ -84,15 +94,18 @@ const sections = "space-y-4 border-b p-4";
       <h2 id="state-default" class="font-semibold">
         default
       </h2>
-      <div class="flex items-center justify-between gap-3 rounded-md border px-4 py-2">
+      <div class="flex items-center justify-between gap-2 rounded-md border px-3 py-2 sm:gap-3 sm:px-4">
         <a
           href="/"
           class="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <Logo />
         </a>
-        <div class="flex min-w-0 items-center gap-3">
-          <span class="truncate text-sm text-muted-foreground">ania@example.com</span>
+        <div class="flex min-w-0 items-center gap-2 sm:gap-3">
+          <span class="truncate text-sm text-muted-foreground">anna.wisniewska-kowalczyk.z.sasiedztwa@example.com</span>
+          <a href="/profil" class:list={cn(buttonVariants({ variant: "ghost", size: "sm" }), "px-2")}>
+            Profil
+          </a>
           <button type="button" class:list={buttonVariants({ variant: "outline", size: "sm" })}>
             Wyloguj
           </button>
@@ -115,14 +128,20 @@ const sections = "space-y-4 border-b p-4";
       <div class="flex max-h-128 flex-col rounded-md border">
         <CreateEventFormDemo client:load />
       </div>
-      <p class="text-sm text-muted-foreground">Participant list: author only, several people (one nameless).</p>
+      <p class="text-sm text-muted-foreground">
+        Participant list: author only, several people (one nameless). Names link to profiles.
+      </p>
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="rounded-md border p-3">
-          <ParticipantList participants={[authorParticipant]} />
+          <ParticipantList eventId={fixtureEvent.id} participants={[authorParticipant]} />
         </div>
         <div class="rounded-md border p-3">
-          <ParticipantList participants={fixtureParticipants} />
+          <ParticipantList eventId={fixtureEvent.id} participants={fixtureParticipants} />
         </div>
+      </div>
+      <p class="text-sm text-muted-foreground">Profile form:</p>
+      <div class="rounded-md border p-4">
+        <ProfileFormDemo client:load values={fixtureProfile} />
       </div>
       <p class="text-sm text-muted-foreground">Details sheet footer, per participation state:</p>
       <div class="grid gap-4 sm:grid-cols-2">
@@ -203,6 +222,10 @@ const sections = "space-y-4 border-b p-4";
       <div class="flex max-h-128 flex-col rounded-md border">
         <CreateEventFormDemo client:load submitting />
       </div>
+      <p class="text-sm text-muted-foreground">Profile form while saving:</p>
+      <div class="rounded-md border p-4">
+        <ProfileFormDemo client:load values={fixtureProfile} status="saving" />
+      </div>
       <p class="text-sm text-muted-foreground">Join / leave while the request runs (pending):</p>
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="rounded-md border p-4">
@@ -236,16 +259,29 @@ const sections = "space-y-4 border-b p-4";
         <PlacingBanner error={null} onCancel={noop} />
       </div>
       <p class="text-sm text-muted-foreground">Participant list failed to load:</p>
-      <ParticipantsSection status="error" data={null} onRetry={noop} />
+      <ParticipantsSection eventId={fixtureEvent.id} status="error" data={null} onRetry={noop} />
       <p class="text-sm text-muted-foreground">A failed join keeps the list and shows the error line:</p>
       <div class="flex flex-col rounded-md border">
         <div class="p-4">
-          <ParticipantList participants={[authorParticipant]} />
+          <ParticipantList eventId={fixtureEvent.id} participants={[authorParticipant]} />
         </div>
         <ActionError message="Brak połączenia z serwerem. Spróbuj ponownie." />
         <div class="border-t p-4">
           <ParticipationAction state="can-join" pending={false} onJoin={noop} onLeave={noop} />
         </div>
+      </div>
+      <p class="text-sm text-muted-foreground">Profile form with a failed save and an error on every field:</p>
+      <div class="rounded-md border p-4">
+        <ProfileFormDemo
+          client:load
+          values={{ ...fixtureProfile, name: "" }}
+          formError="Nie udało się zapisać profilu. Spróbuj ponownie."
+          fieldErrors={{
+            name: "Podaj imię (maks. 40 znaków, bez znaku @).",
+            bio: "Opis może mieć maks. 300 znaków.",
+            hobbies: "Wybierz hobby z listy.",
+          }}
+        />
       </div>
     </section>
 
@@ -270,7 +306,7 @@ const sections = "space-y-4 border-b p-4";
           <MapLoading initialOpenEvent={fixtureEvent} />
         </div>
       </div>
-      <ParticipantsSection status="loading" data={null} onRetry={noop} />
+      <ParticipantsSection eventId={fixtureEvent.id} status="loading" data={null} onRetry={noop} />
     </section>
   </div>
 </Layout>
