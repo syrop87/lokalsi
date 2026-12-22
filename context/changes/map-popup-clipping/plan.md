@@ -111,15 +111,15 @@ Lift the bounds while a popup is open, and correct the known-issue notes.
 
 #### Automated
 
-- [x] 1.1 Linting passes: `npm run lint`
-- [x] 1.2 Type checking passes: `npx astro check`
-- [x] 1.3 Unit tests pass: `npm test`
-- [x] 1.4 UI scan passes: `npm run ui:scan`
-- [x] 1.5 Local-env build passes: `CLOUDFLARE_ENV=local npm run build`
+- [x] 1.1 Linting passes: `npm run lint` — 558d8c5
+- [x] 1.2 Type checking passes: `npx astro check` — 558d8c5
+- [x] 1.3 Unit tests pass: `npm test` — 558d8c5
+- [x] 1.4 UI scan passes: `npm run ui:scan` — 558d8c5
+- [x] 1.5 Local-env build passes: `CLOUDFLARE_ENV=local npm run build` — 558d8c5
 
 #### Manual
 
-- [x] 1.6 Desktop, zoom 11, 12 and 14: popups for pins near the top, left and right edges are fully visible and stay put
-- [x] 1.7 Closing by ×, map click and Escape returns the map to Włochy, and pin-to-pin switching does not bounce
-- [x] 1.8 A newly created event near the top edge opens a fully visible popup
-- [x] 1.9 Phone: popups, the details sheet and placing a new event still work
+- [x] 1.6 Desktop, zoom 11, 12 and 14: popups for pins near the top, left and right edges are fully visible and stay put — 558d8c5
+- [x] 1.7 Closing by ×, map click and Escape returns the map to Włochy, and pin-to-pin switching does not bounce — 558d8c5
+- [x] 1.8 A newly created event near the top edge opens a fully visible popup — 558d8c5
+- [x] 1.9 Phone: popups, the details sheet and placing a new event still work — 558d8c5
