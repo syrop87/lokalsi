@@ -1,0 +1,81 @@
+---
+import { z } from "zod";
+
+import TagList from "@/components/map/TagList";
+import ProfilePage from "@/components/profile/ProfilePage.astro";
+import { buttonVariants } from "@/components/ui/button";
+import { authorLabel } from "@/lib/display-name";
+import { safeNextPath } from "@/lib/redirect";
+import { getProfile } from "@/lib/services/profiles";
+import { createClient } from "@/lib/supabase";
+import type { ProfileDTO } from "@/types";
+
+let profile: ProfileDTO | null = null;
+let loadFailed = false;
+
+// A malformed id never reaches the database; it is as unknown as a well-formed one that does not exist.
+const id = z.uuid().safeParse(Astro.params.id);
+if (id.success) {
+  const supabase = createClient(Astro.request.headers, Astro.cookies);
+  if (supabase) {
+    try {
+      profile = await getProfile(supabase, id.data);
+    } catch (error) {
+      // The user sees a notice; the cause must still reach the Worker logs.
+      // eslint-disable-next-line no-console
+      console.error("getProfile failed", error);
+      loadFailed = true;
+    }
+  } else {
+    loadFailed = true;
+  }
+}
+if (!profile && !loadFailed) Astro.response.status = 404;
+
+// Opened from an event's participant list: lead back to that event.
+const next = safeNextPath(Astro.url.searchParams.get("next"));
+const fromEvent = next.startsWith("/wydarzenia/");
+
+const isOwn = profile !== null && profile.userId === Astro.locals.user?.id;
+const title = profile ? authorLabel(profile.name) : "Profil";
+---
+
+<ProfilePage
+  title={title}
+  backHref={fromEvent ? next : "/"}
+  backLabel={fromEvent ? "Wróć do wydarzenia" : "Wróć do mapy"}
+>
+  {profile ? (
+    <>
+      <section aria-labelledby="profile-bio" class="space-y-2">
+        <h2 id="profile-bio" class="text-sm font-semibold">
+          O mnie
+        </h2>
+        {profile.bio ? (
+          <p class="text-sm break-words whitespace-pre-line">{profile.bio}</p>
+        ) : (
+          <p class="text-sm text-muted-foreground">Brak opisu.</p>
+        )}
+      </section>
+      <section aria-labelledby="profile-hobbies" class="space-y-2">
+        <h2 id="profile-hobbies" class="text-sm font-semibold">
+          Hobby
+        </h2>
+        {profile.hobbies.length > 0 ? (
+          <TagList tags={profile.hobbies} />
+        ) : (
+          <p class="text-sm text-muted-foreground">Nie wybrano hobby.</p>
+        )}
+      </section>
+      {isOwn && (
+        <a href="/profil" class:list={buttonVariants({ variant: "secondary" })}>
+          Edytuj profil
+        </a>
+      )}
+    </>
+  ) : (
+    <p role="alert" class="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+      {loadFailed ? "Nie udało się wczytać profilu. Odśwież stronę." : "Nie znaleziono profilu."}
+    </p>
+  )}
+</ProfilePage>

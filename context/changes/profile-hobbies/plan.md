@@ -308,26 +308,26 @@ The migration only adds columns, so the current live code keeps working after `d
 
 #### Automated
 
-- [x] 1.1 Migration applies to the local database without resetting it: `npx supabase migration up`
-- [x] 1.2 Unit tests pass, including the migration sync tests: `npm test`
-- [x] 1.3 Two-user access check passes against local Supabase: `npm run rls-check`
-- [x] 1.4 Lint and type check pass: `npm run lint` and `npx astro check`
+- [x] 1.1 Migration applies to the local database without resetting it: `npx supabase migration up` — 991ab6e
+- [x] 1.2 Unit tests pass, including the migration sync tests: `npm test` — 991ab6e
+- [x] 1.3 Two-user access check passes against local Supabase: `npm run rls-check` — 991ab6e
+- [x] 1.4 Lint and type check pass: `npm run lint` and `npx astro check` — 991ab6e
 
 ### Phase 2: Profile pages and saving
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm test`
-- [ ] 2.2 Lint and type check pass: `npm run lint` and `npx astro check`
-- [ ] 2.3 UI scan passes: `npm run ui:scan`
-- [ ] 2.4 Local-env build succeeds: `CLOUDFLARE_ENV=local npm run build`
-- [ ] 2.5 Smoke passes against the local preview: `npm run smoke:local`
+- [x] 2.1 Unit tests pass: `npm test`
+- [x] 2.2 Lint and type check pass: `npm run lint` and `npx astro check`
+- [x] 2.3 UI scan passes: `npm run ui:scan`
+- [x] 2.4 Local-env build succeeds: `CLOUDFLARE_ENV=local npm run build`
+- [x] 2.5 Smoke passes against the local preview: `npm run smoke:local`
 
 #### Manual
 
-- [ ] 2.6 On a phone-sized screen, name, description and hobbies can be edited, saved and seen again after a reload
-- [ ] 2.7 Validation errors appear next to their field and typed values are kept
-- [ ] 2.8 The create-event form looks and works as before
+- [x] 2.6 On a phone-sized screen, name, description and hobbies can be edited, saved and seen again after a reload
+- [x] 2.7 Validation errors appear next to their field and typed values are kept
+- [x] 2.8 The create-event form looks and works as before
 
 ### Phase 3: Links and sign-up step
 

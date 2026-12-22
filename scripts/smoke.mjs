@@ -31,6 +31,8 @@ const EVENT_DTO_KEYS = [
 // The exact key sets of ParticipationDTO and ParticipantDTO (src/types.ts): never an email.
 const PARTICIPATION_KEYS = ["joined", "participants", "state"];
 const PARTICIPANT_KEYS = ["isAuthor", "joinedAt", "name", "userId"];
+// The exact key set of ProfileDTO (src/types.ts): never an email.
+const PROFILE_KEYS = ["bio", "hobbies", "name", "userId"];
 // One cookie jar per user: the default jar is the first user's, jar2 the second user's.
 const jar = new Map();
 const jar2 = new Map();
@@ -154,6 +156,22 @@ const onlyAuthorListed = (b) =>
   b.participants[0].userId === createdEvent?.authorId &&
   b.participants[0].isAuthor === true &&
   b.participants[0].name === displayName;
+
+// The first user's profile, always with their usual name: other steps rely on it.
+const validProfile = {
+  name: displayName,
+  bio: "Gram w kosza.\nPiszcie: kosz@example.org",
+  hobbies: ["joga", "koszykowka"],
+};
+const putProfile = (json) => requestJson("/api/profile", { method: "PUT", json });
+const isProfile = (b, { bio, hobbies }) =>
+  sameArray(Object.keys(b ?? {}).sort(), PROFILE_KEYS) &&
+  b.userId === createdEvent?.authorId &&
+  b.name === displayName &&
+  b.bio === bio &&
+  sameArray(b.hobbies, hobbies) &&
+  noEmail(b);
+const profilePath = () => `/profil/${createdEvent?.authorId ?? "missing-created-event"}`;
 
 // Anonymous route sweep (test-plan risk #7): every page and API route under src/pages/, including ones
 // added later, must answer an anonymous request with a redirect to sign-in (pages) or 401 (/api/*).
@@ -417,6 +435,73 @@ const steps = [
     () => requestJson(participantsPath("not-a-uuid"), { method: "GET" }),
     { status: 404, body: (b) => typeof b?.message === "string" },
   ],
+  [
+    "profile api stores what was sent, hobbies in list order",
+    () => putProfile(validProfile),
+    { status: 200, body: (b) => isProfile(b, { bio: validProfile.bio, hobbies: ["koszykowka", "joga"] }) },
+  ],
+  [
+    "own profile page is filled with the saved description",
+    () => request("/profil"),
+    { status: 200, html: (h) => h.includes("Twój profil") && h.includes("Gram w kosza.") },
+  ],
+  [
+    "profile api rejects an invalid name",
+    () => putProfile({ ...validProfile, name: email }),
+    { status: 400, body: (b) => sameArray(Object.keys(b?.errors ?? {}), ["name"]) },
+  ],
+  [
+    "profile api rejects a 301-character description",
+    () => putProfile({ ...validProfile, bio: "x".repeat(301) }),
+    { status: 400, body: (b) => sameArray(Object.keys(b?.errors ?? {}), ["bio"]) },
+  ],
+  [
+    "profile api rejects inne as a hobby",
+    () => putProfile({ ...validProfile, hobbies: ["inne"] }),
+    { status: 400, body: (b) => sameArray(Object.keys(b?.errors ?? {}), ["hobbies"]) },
+  ],
+  [
+    "profile api rejects malformed JSON",
+    () => requestJson("/api/profile", { method: "PUT", raw: "{not json" }),
+    { status: 400, body: (b) => Boolean(b?.errors) },
+  ],
+  [
+    "the second user sees the first user's profile (unchanged by the rejected saves), without any account email",
+    () => request(`${profilePath()}?next=${encodeURIComponent(eventPath)}`, { cookies: jar2 }),
+    {
+      status: 200,
+      html: (h) =>
+        h.includes(displayName) &&
+        h.includes("Gram w kosza.") &&
+        h.includes("koszykówka") &&
+        h.includes("joga") &&
+        h.includes(`href="${eventPath}"`) &&
+        !h.includes("Edytuj profil") &&
+        noEmail(h),
+    },
+  ],
+  [
+    "profile page ignores a next pointing to another site",
+    () => request(`${profilePath()}?next=//evil.example`, { cookies: jar2 }),
+    { status: 200, html: (h) => h.includes("Wróć do mapy") && !h.includes("evil.example") },
+  ],
+  [
+    "own public profile page offers editing",
+    () => request(profilePath()),
+    { status: 200, html: (h) => h.includes("Edytuj profil") },
+  ],
+  [
+    "profile api clears the description and hobbies",
+    () => putProfile({ name: displayName, bio: "  ", hobbies: [] }),
+    { status: 200, body: (b) => isProfile(b, { bio: null, hobbies: [] }) },
+  ],
+  [
+    "an empty profile page says so",
+    () => request(profilePath(), { cookies: jar2 }),
+    { status: 200, html: (h) => h.includes("Brak opisu.") && h.includes("Nie wybrano hobby.") },
+  ],
+  ["profile page: unknown id is 404", () => request(`/profil/${randomUUID()}`), { status: 404 }],
+  ["profile page: malformed id is 404", () => request("/profil/not-a-uuid"), { status: 404 }],
   ["signed-in user bounces off signin page", () => request("/auth/signin"), { status: 302, location: "/" }],
   [
     "signed-in user on signin page goes to next",

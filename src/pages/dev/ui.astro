@@ -6,7 +6,7 @@ if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 import Layout from "@/layouts/Layout.astro";
 import CreateEventFormDemo from "@/components/dev/CreateEventFormDemo";
 import Logo from "@/components/Logo.astro";
-import { FieldError } from "@/components/map/CreateEventSheet";
+import FieldError from "@/components/form/FieldError";
 import { ActionError, ParticipantsSection, ParticipationAction } from "@/components/map/EventDetailsSheet";
 import EventPopupContent from "@/components/map/EventPopupContent";
 import MapEmptyState from "@/components/map/MapEmptyState";

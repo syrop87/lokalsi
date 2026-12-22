@@ -1,0 +1,32 @@
+---
+// The frame shared by the own-profile form and a neighbour's profile.
+import Layout from "@/layouts/Layout.astro";
+import Logo from "@/components/Logo.astro";
+import { buttonVariants } from "@/components/ui/button";
+
+interface Props {
+  title: string;
+  backHref: string;
+  backLabel: string;
+}
+
+const { title, backHref, backLabel } = Astro.props;
+---
+
+<Layout title={title}>
+  <header class="flex items-center justify-between gap-3 border-b px-4 py-2">
+    <a
+      href="/"
+      class="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <Logo />
+    </a>
+    <a href={backHref} class:list={buttonVariants({ variant: "outline", size: "sm" })}>
+      {backLabel}
+    </a>
+  </header>
+  <main class="mx-auto w-full max-w-xl space-y-6 p-4">
+    <h1 class="text-xl font-bold break-words">{title}</h1>
+    <slot />
+  </main>
+</Layout>

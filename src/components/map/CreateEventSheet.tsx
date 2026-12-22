@@ -1,12 +1,13 @@
 import { useId, useState, type SubmitEvent } from "react";
 
+import FieldError from "@/components/form/FieldError";
+import TagToggleGroup from "@/components/form/TagToggleGroup";
 import type { CreateEventFormValues } from "@/components/hooks/useCreateEvent";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { Toggle } from "@/components/ui/toggle";
 import type { CreateEventErrors } from "@/lib/event-schema";
 import { EVENT_TAGS } from "@/lib/tags";
 import type { TagSlug } from "@/types";
@@ -19,6 +20,8 @@ interface CreateEventSheetProps {
   onSubmit: (form: CreateEventFormValues) => void;
   onCancel: () => void;
 }
+
+const EVENT_TAG_SLUGS = EVENT_TAGS.map((tag) => tag.slug);
 
 const EMPTY_FORM: CreateEventFormValues = { title: "", description: "", startsAtLocal: "", tags: [] };
 
@@ -141,30 +144,14 @@ export function CreateEventForm({ submitting, fieldErrors, formError, onSubmit, 
           <FieldError id={errorId("startsAt")} message={fieldErrors.startsAt} />
         </div>
 
-        <fieldset className="space-y-2" aria-describedby={fieldErrors.tags ? errorId("tags") : undefined}>
-          <legend className="mb-2 text-sm leading-none font-medium">Tagi</legend>
-          <div className="flex flex-wrap gap-2">
-            {EVENT_TAGS.map((tag) => {
-              const selected = form.tags.includes(tag.slug);
-              return (
-                <Toggle
-                  key={tag.slug}
-                  variant="outline"
-                  size="sm"
-                  className="rounded-full px-3"
-                  pressed={selected}
-                  disabled={submitting}
-                  onPressedChange={() => {
-                    toggleTag(tag.slug);
-                  }}
-                >
-                  {tag.label}
-                </Toggle>
-              );
-            })}
-          </div>
-          <FieldError id={errorId("tags")} message={fieldErrors.tags} />
-        </fieldset>
+        <TagToggleGroup
+          legend="Tagi"
+          slugs={EVENT_TAG_SLUGS}
+          selected={form.tags}
+          disabled={submitting}
+          error={fieldErrors.tags}
+          onToggle={toggleTag}
+        />
       </div>
 
       <div className="flex shrink-0 gap-2 border-t p-4">
@@ -176,14 +163,5 @@ export function CreateEventForm({ submitting, fieldErrors, formError, onSubmit, 
         </Button>
       </div>
     </form>
-  );
-}
-
-export function FieldError({ id, message }: { id: string; message: string | undefined }) {
-  if (!message) return null;
-  return (
-    <p id={id} className="text-destructive text-sm">
-      {message}
-    </p>
   );
 }
