@@ -15,6 +15,30 @@ export interface EventDTO {
   tags: TagSlug[];
   /** The creator's display name; null when they have not set one. Never their email. */
   authorName: string | null;
+  /** How many people take part, the author included. */
+  participantCount: number;
+}
+
+/** One person on an event's participant list. Never their email. */
+export interface ParticipantDTO {
+  userId: string;
+  /** Their display name; null when they have not set one. */
+  name: string | null;
+  isAuthor: boolean;
+  /** When they joined, as an ISO 8601 string. */
+  joinedAt: string;
+}
+
+/** What the viewer may do about an event: author (never leaves), closed (started), or join / leave. */
+export type ParticipationState = "author" | "closed" | "can-join" | "can-leave";
+
+/** An event's participants as one viewer sees them. */
+export interface ParticipationDTO {
+  /** Author first, then in the order they joined. */
+  participants: ParticipantDTO[];
+  /** Whether the viewer is on the list. */
+  joined: boolean;
+  state: ParticipationState;
 }
 
 /** A validated request to create an event; the author comes from the session. */

@@ -13,10 +13,11 @@ interface EventRow {
   lng: number;
   tags: string[];
   author_name: string | null;
+  participant_count: number;
 }
 
 // Read from events_with_author / upcoming_events: the creator's name only, never other profile or auth data.
-const EVENT_COLUMNS = "id, author_id, title, description, starts_at, lat, lng, tags, author_name";
+const EVENT_COLUMNS = "id, author_id, title, description, starts_at, lat, lng, tags, author_name, participant_count";
 
 function toEventDTO(row: EventRow): EventDTO {
   return {
@@ -31,6 +32,7 @@ function toEventDTO(row: EventRow): EventDTO {
     // The table's check constraint only admits known slugs.
     tags: row.tags as TagSlug[],
     authorName: row.author_name,
+    participantCount: row.participant_count,
   };
 }
 
