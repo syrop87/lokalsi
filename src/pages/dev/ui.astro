@@ -7,17 +7,19 @@ import Layout from "@/layouts/Layout.astro";
 import CreateEventFormDemo from "@/components/dev/CreateEventFormDemo";
 import Logo from "@/components/Logo.astro";
 import { FieldError } from "@/components/map/CreateEventSheet";
+import { ActionError, ParticipantsSection, ParticipationAction } from "@/components/map/EventDetailsSheet";
 import EventPopupContent from "@/components/map/EventPopupContent";
 import MapEmptyState from "@/components/map/MapEmptyState";
 import MapLoading from "@/components/map/MapLoading.astro";
 import MapNotice from "@/components/map/MapNotice.astro";
+import ParticipantList from "@/components/map/ParticipantList";
 import PlacingBanner from "@/components/map/PlacingBanner";
 import TagList from "@/components/map/TagList";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Toggle } from "@/components/ui/toggle";
-import type { EventDTO } from "@/types";
+import type { EventDTO, ParticipantDTO } from "@/types";
 
 const fixtureEvent: EventDTO = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -39,6 +41,30 @@ const fixtureNoAuthor: EventDTO = {
   tags: ["szachy"],
   authorName: null,
 };
+
+const authorParticipant: ParticipantDTO = {
+  userId: fixtureEvent.authorId,
+  name: "Ania",
+  isAuthor: true,
+  joinedAt: "2026-12-10T09:00:00.000Z",
+};
+const fixtureParticipants: ParticipantDTO[] = [
+  authorParticipant,
+  {
+    userId: "00000000-0000-4000-8000-0000000000bb",
+    name: "Bartek",
+    isAuthor: false,
+    joinedAt: "2026-12-11T09:00:00.000Z",
+  },
+  { userId: "00000000-0000-4000-8000-0000000000cc", name: null, isAuthor: false, joinedAt: "2026-12-12T09:00:00.000Z" },
+  {
+    userId: "00000000-0000-4000-8000-0000000000dd",
+    name: "Małgorzata Wiśniewska-Kowalczyk",
+    isAuthor: false,
+    joinedAt: "2026-12-13T09:00:00.000Z",
+  },
+];
+const participationStates = ["can-join", "can-leave", "author", "closed"] as const;
 
 const noop = () => undefined;
 const buttonVariantNames = ["default", "secondary", "outline", "ghost", "link", "destructive"] as const;
@@ -88,6 +114,26 @@ const sections = "space-y-4 border-b p-4";
       </div>
       <div class="flex max-h-128 flex-col rounded-md border">
         <CreateEventFormDemo client:load />
+      </div>
+      <p class="text-sm text-muted-foreground">Participant list: author only, several people (one nameless).</p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-md border p-3">
+          <ParticipantList participants={[authorParticipant]} />
+        </div>
+        <div class="rounded-md border p-3">
+          <ParticipantList participants={fixtureParticipants} />
+        </div>
+      </div>
+      <p class="text-sm text-muted-foreground">Details sheet footer, per participation state:</p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {participationStates.map((state) => (
+          <div class="space-y-1">
+            <p class="text-xs text-muted-foreground">{state}</p>
+            <div class="rounded-md border p-4">
+              <ParticipationAction state={state} pending={false} onJoin={noop} onLeave={noop} />
+            </div>
+          </div>
+        ))}
       </div>
     </section>
 
@@ -157,6 +203,15 @@ const sections = "space-y-4 border-b p-4";
       <div class="flex max-h-128 flex-col rounded-md border">
         <CreateEventFormDemo client:load submitting />
       </div>
+      <p class="text-sm text-muted-foreground">Join / leave while the request runs (pending):</p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-md border p-4">
+          <ParticipationAction state="can-join" pending onJoin={noop} onLeave={noop} />
+        </div>
+        <div class="rounded-md border p-4">
+          <ParticipationAction state="can-leave" pending onJoin={noop} onLeave={noop} />
+        </div>
+      </div>
     </section>
 
     <section class:list={sections} aria-labelledby="state-error">
@@ -179,6 +234,18 @@ const sections = "space-y-4 border-b p-4";
       </div>
       <div class="relative h-16 overflow-hidden rounded-md border bg-muted">
         <PlacingBanner error={null} onCancel={noop} />
+      </div>
+      <p class="text-sm text-muted-foreground">Participant list failed to load:</p>
+      <ParticipantsSection status="error" data={null} onRetry={noop} />
+      <p class="text-sm text-muted-foreground">A failed join keeps the list and shows the error line:</p>
+      <div class="flex flex-col rounded-md border">
+        <div class="p-4">
+          <ParticipantList participants={[authorParticipant]} />
+        </div>
+        <ActionError message="Brak połączenia z serwerem. Spróbuj ponownie." />
+        <div class="border-t p-4">
+          <ParticipationAction state="can-join" pending={false} onJoin={noop} onLeave={noop} />
+        </div>
       </div>
     </section>
 
@@ -203,6 +270,7 @@ const sections = "space-y-4 border-b p-4";
           <MapLoading initialOpenEvent={fixtureEvent} />
         </div>
       </div>
+      <ParticipantsSection status="loading" data={null} onRetry={noop} />
     </section>
   </div>
 </Layout>

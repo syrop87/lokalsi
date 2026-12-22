@@ -45,6 +45,13 @@ export default function EventMap({ initialEvents, initialOpenEvent, loadFailed }
     }
   };
 
+  // The viewer's own join or leave: the popup count follows without a reload.
+  const handleParticipationChange = (eventId: string, count: number) => {
+    setEvents((current) =>
+      current.map((event) => (event.id === eventId ? { ...event, participantCount: count } : event)),
+    );
+  };
+
   const sheetOpen = create.status === "editing" || create.status === "submitting";
 
   return (
@@ -97,7 +104,11 @@ export default function EventMap({ initialEvents, initialOpenEvent, loadFailed }
         onCancel={create.cancel}
       />
 
-      <EventDetailsSheet event={details.openEvent} onClose={details.close} />
+      <EventDetailsSheet
+        event={details.openEvent}
+        onClose={details.close}
+        onParticipationChange={handleParticipationChange}
+      />
     </div>
   );
 }

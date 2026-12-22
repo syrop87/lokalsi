@@ -349,33 +349,33 @@ The backfill makes every existing event's author a participant, with `joined_at`
 #### Automated
 
 - [ ] 1.1 Migration applies cleanly on local Supabase
-- [x] 1.2 RLS check passes, including the new participant steps
-- [x] 1.3 Unit tests pass, including participation.test.ts
-- [x] 1.4 Lint and type checks pass
-- [x] 1.5 Production build succeeds
-- [x] 1.6 Smoke passes against the local preview, including the participation steps
+- [x] 1.2 RLS check passes, including the new participant steps — b94c343
+- [x] 1.3 Unit tests pass, including participation.test.ts — b94c343
+- [x] 1.4 Lint and type checks pass — b94c343
+- [x] 1.5 Production build succeeds — b94c343
+- [x] 1.6 Smoke passes against the local preview, including the participation steps — b94c343
 
 #### Manual
 
-- [x] 1.7 Each new check was seen failing before its code existed
-- [x] 1.8 Participants GET returns the author for a pre-migration event (backfill)
+- [x] 1.7 Each new check was seen failing before its code existed — b94c343
+- [x] 1.8 Participants GET returns the author for a pre-migration event (backfill) — b94c343
 
 ### Phase 2: Sheet and popup UI
 
 #### Automated
 
-- [ ] 2.1 Lint, the UI token scan and type checks pass
-- [ ] 2.2 Unit tests pass
-- [ ] 2.3 Production build succeeds
-- [ ] 2.4 Smoke still passes against the local preview
+- [x] 2.1 Lint, the UI token scan and type checks pass
+- [x] 2.2 Unit tests pass
+- [x] 2.3 Production build succeeds
+- [x] 2.4 Smoke still passes against the local preview
 
 #### Manual
 
-- [ ] 2.5 B joins A's event on a phone viewport and the popup count goes from 1 to 2 without reload
-- [ ] 2.6 A sees B on the list with "Jesteś autorem" and no button
-- [ ] 2.7 B leaves and the list and count go back
-- [ ] 2.8 A past event via link shows "Zapisy zamknięte" and no button
-- [ ] 2.9 An offline join shows the error line and leaves the list unchanged
+- [x] 2.5 B joins A's event on a phone viewport and the popup count goes from 1 to 2 without reload
+- [x] 2.6 A sees B on the list with "Jesteś autorem" and no button
+- [x] 2.7 B leaves and the list and count go back
+- [x] 2.8 A past event via link shows "Zapisy zamknięte" and no button
+- [x] 2.9 An offline join shows the error line and leaves the list unchanged
 - [ ] 2.10 New states look right on /dev/ui in light and dark mode with visible focus
 
 ### Phase 3: Access sweep and go live
