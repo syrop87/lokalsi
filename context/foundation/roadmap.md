@@ -44,7 +44,7 @@ A person new to an area has no way to reach neighbours they don't know yet, so t
 | S-03 | post-event-on-map          | post an event with a map pin and see it on the neighbourhood map            | S-01, F-01    | FR-004, FR-006, FR-014  | done     |
 | S-04 | event-details              | open a pin and see the event's details and who created it                   | S-03          | FR-005, US-01           | done |
 | S-05 | join-event                 | join and leave a neighbour's event and see who has joined                   | S-04          | FR-008, FR-009, FR-010, US-01 | done |
-| S-02 | profile-hobbies            | write a self-description and choose hobbies in my profile                   | S-01, F-01    | FR-003, FR-013          | ready    |
+| S-02 | profile-hobbies            | write a self-description and choose hobbies in my profile                   | S-01, F-01    | FR-003, FR-013          | in-progress |
 | S-06 | recommended-pins           | see events matching my hobbies as distinct pins on the map                  | S-02, S-03    | FR-015, US-01           | proposed |
 | S-07 | cancel-event-with-message  | cancel my own event with a message that joiners still see until its date    | S-05          | FR-007, US-01           | proposed |
 
@@ -144,7 +144,7 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 - **Blockers:** —
 - **Unknowns:** — (tag list resolved 2026-12-04: the 15 hobby slugs in `src/lib/tags.ts` `HOBBY_TAG_SLUGS`, shared with events)
 - **Risk:** Off the north-star path, so sequenced after it; the participant list in S-05 shows names only until this lands. Existing accounts have no `profiles` row (the trigger only covers sign-ups after F-01's migration reached hosted on 2026-12-11), so this slice needs a backfill.
-- **Status:** ready
+- **Status:** in-progress
 
 ### S-06: Recommended pins
 

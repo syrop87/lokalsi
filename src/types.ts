@@ -51,3 +51,21 @@ export interface CreateEventCommand {
   lng: number;
   tags: TagSlug[];
 }
+
+/** A user's profile as any logged-in user may see it. Never their email. */
+export interface ProfileDTO {
+  userId: string;
+  /** Their display name; null when they have not set one. */
+  name: string | null;
+  /** Their self-description; null when they have not written one. */
+  bio: string | null;
+  hobbies: TagSlug[];
+}
+
+/** A validated request to change the viewer's own profile; the user comes from the session. */
+export interface UpdateProfileCommand {
+  name: string;
+  /** Null clears the self-description. */
+  bio: string | null;
+  hobbies: TagSlug[];
+}

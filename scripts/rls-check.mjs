@@ -212,7 +212,7 @@ step("user A cannot set an invalid name", async () => {
   expect(check.rows[0]?.display_name === "A renamed", `A's name changed: ${JSON.stringify(check.json)}`);
 });
 
-step("user A can change only the name column of their profile", async () => {
+step("user A can change only the name, bio and hobbies of their profile", async () => {
   const before = await profiles(a.token, `?id=eq.${a.id}&select=created_at`);
   const res = await profiles(a.token, `?id=eq.${a.id}`, {
     method: "PATCH",
@@ -224,6 +224,69 @@ step("user A can change only the name column of their profile", async () => {
   );
   const after = await profiles(a.token, `?id=eq.${a.id}&select=created_at`);
   expect(after.rows[0]?.created_at === before.rows[0]?.created_at, `created_at changed: ${JSON.stringify(after.json)}`);
+});
+
+const bioA = "Gram w kosza, piszcie: kosz@example.com";
+const hobbiesA = ["koszykowka", "joga"];
+
+/** Fails unless A's stored self-description and hobbies are still the ones A saved, as read by `token`. */
+async function expectProfileAUnchanged(token, label) {
+  const check = await profiles(token, `?id=eq.${a.id}&select=bio,hobbies`);
+  const row = check.rows[0];
+  expect(
+    row?.bio === bioA && JSON.stringify(row?.hobbies) === JSON.stringify(hobbiesA),
+    `${label}: A's profile is not what A saved: ${JSON.stringify(check.json)}`,
+  );
+}
+
+step("a new profile starts without a self-description or hobbies", async () => {
+  const res = await profiles(b.token, `?id=eq.${b.id}&select=bio,hobbies`);
+  expect(
+    res.rows[0]?.bio === null && res.rows[0]?.hobbies?.length === 0,
+    `unexpected defaults: ${JSON.stringify(res.json)}`,
+  );
+});
+
+step("user A saves a self-description and hobbies, and user B can read them", async () => {
+  const res = await profiles(a.token, `?id=eq.${a.id}`, {
+    method: "PATCH",
+    body: { bio: bioA, hobbies: hobbiesA },
+  });
+  expect(res.ok && res.rows.length === 1, `update failed: HTTP ${res.status} ${JSON.stringify(res.json)}`);
+  await expectProfileAUnchanged(b.token, "read by B");
+});
+
+step("user B cannot change user A's self-description or hobbies", async () => {
+  for (const body of [{ bio: "hijacked" }, { hobbies: [] }]) {
+    const res = await profiles(b.token, `?id=eq.${a.id}`, { method: "PATCH", body });
+    expect(res.rows.length === 0, `B updated A's row: ${JSON.stringify(res.json)}`);
+    await expectProfileAUnchanged(a.token, `after B sent ${JSON.stringify(body)}`);
+  }
+});
+
+step("an invalid self-description or hobby is rejected by the check constraints", async () => {
+  const invalid = [
+    ["a 301-character self-description", { bio: "x".repeat(301) }],
+    ["a blank self-description", { bio: "   " }],
+    ["inne as a hobby", { hobbies: ["inne"] }],
+    ["an unknown hobby", { hobbies: ["joga", "brydz"] }],
+  ];
+  for (const [label, body] of invalid) {
+    const res = await profiles(a.token, `?id=eq.${a.id}`, { method: "PATCH", body });
+    expect(
+      !res.ok && res.json?.code === "23514",
+      `${label} was not rejected by a check constraint: HTTP ${res.status} ${JSON.stringify(res.json)}`,
+    );
+  }
+  await expectProfileAUnchanged(a.token, "after invalid updates");
+});
+
+step("an anonymous visitor cannot read or change a self-description or hobbies", async () => {
+  const read = await profiles(undefined, `?id=eq.${a.id}&select=bio,hobbies`);
+  expect(read.rows.length === 0, `anonymous read returned rows: ${JSON.stringify(read.json)}`);
+  const write = await profiles(undefined, `?id=eq.${a.id}`, { method: "PATCH", body: { bio: "anon" } });
+  expect(write.rows.length === 0, `anonymous update returned rows: ${JSON.stringify(write.json)}`);
+  await expectProfileAUnchanged(a.token, "after an anonymous update");
 });
 
 step("nobody can delete profiles through the API", async () => {
