@@ -376,19 +376,19 @@ The backfill makes every existing event's author a participant, with `joined_at`
 - [x] 2.7 B leaves and the list and count go back — 3113526
 - [x] 2.8 A past event via link shows "Zapisy zamknięte" and no button — 3113526
 - [x] 2.9 An offline join shows the error line and leaves the list unchanged — 3113526
-- [x] 2.10 New states look right on /dev/ui in light and dark mode with visible focus
+- [x] 2.10 New states look right on /dev/ui in light and dark mode with visible focus — 478c0eb
 
 ### Phase 3: Access sweep and go live
 
 #### Automated
 
-- [x] 3.1 Smoke passes, including the route sweep, with at least 8 routes swept
-- [x] 3.2 CI is green on the PR
-- [x] 3.3 Hosted RLS check passes after supabase db push
+- [x] 3.1 Smoke passes, including the route sweep, with at least 8 routes swept — bf56e9d
+- [x] 3.2 CI is green on the PR — 478c0eb
+- [x] 3.3 Hosted RLS check passes after supabase db push — 478c0eb
 
 #### Manual
 
-- [x] 3.4 North star on hosted: B joins A's event and A sees B
-- [x] 3.5 Hosted popup count matches the list
-- [x] 3.6 Hosted rls-check test users deleted
-- [x] 3.7 Test-plan Phase 3 is complete and §6.3 is filled in
+- [x] 3.4 North star on hosted: B joins A's event and A sees B — 478c0eb
+- [x] 3.5 Hosted popup count matches the list — 478c0eb
+- [x] 3.6 Hosted rls-check test users deleted — 478c0eb
+- [x] 3.7 Test-plan Phase 3 is complete and §6.3 is filled in — bf56e9d
