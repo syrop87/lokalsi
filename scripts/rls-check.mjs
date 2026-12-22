@@ -559,7 +559,9 @@ step("nobody leaves an event that has already started", async () => {
   const join = await participants(b.token, "", { method: "POST", body: { event_id: soonId } });
   expect(join.ok, `B's join before the start failed: HTTP ${join.status} ${JSON.stringify(join.json)}`);
 
-  await sleep(Math.max(0, startsAt - Date.now()) + 1500);
+  // The start is set by this machine's clock, but the policy compares against the database's now().
+  // A generous margin tolerates clock skew (seen 2026-12-22: this PC ran ~3 s ahead of hosted).
+  await sleep(Math.max(0, startsAt - Date.now()) + 8000);
 
   const res = await participants(b.token, `?event_id=eq.${soonId}&user_id=eq.${b.id}`, { method: "DELETE" });
   expect(res.rows.length === 0, `B left after the start: ${JSON.stringify(res.json)}`);
