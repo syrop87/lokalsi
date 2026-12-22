@@ -67,6 +67,7 @@ export default function EventMap({ initialEvents, initialOpenEvent, loadFailed }
         className="h-full w-full"
       >
         <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
+        <PopupBoundsHandler />
         {create.status === "placing" && <PlacementHandler onPlace={create.placeDraft} />}
         {events.map((event) => (
           <EventMarker key={event.id} event={event} autoOpen={event.id === openEventId} onShowDetails={details.open} />
@@ -119,6 +120,38 @@ function PlacementHandler({ onPlace }: { onPlace: (position: DraftPosition) => v
       onPlace({ lat: e.latlng.lat, lng: e.latlng.lng });
     },
   });
+  return null;
+}
+
+/**
+ * Lifts the map's max bounds while a popup is open. Otherwise Leaflet pans to fit a popup near the edge
+ * and the bounds pull the map straight back, cutting the popup off.
+ */
+function PopupBoundsHandler() {
+  const restoreTimer = useRef<number | undefined>(undefined);
+
+  const map = useMapEvents({
+    popupopen: () => {
+      window.clearTimeout(restoreTimer.current);
+      map.setMaxBounds(null);
+    },
+    // Deferred: switching pins closes the old popup just before opening the next one, and restoring
+    // in between would start a pan that competes with the next popup's.
+    popupclose: () => {
+      window.clearTimeout(restoreTimer.current);
+      restoreTimer.current = window.setTimeout(() => {
+        map.setMaxBounds(MAX_BOUNDS);
+      }, 0);
+    },
+  });
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(restoreTimer.current);
+    },
+    [],
+  );
+
   return null;
 }
 
