@@ -2,16 +2,38 @@
 // Zero dependencies on purpose. Run against a live server: BASE_URL=http://localhost:4321 node scripts/smoke.mjs
 
 import { randomUUID } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4321";
-const email = `smoke-${Date.now()}@example.com`;
+const stamp = Date.now();
+const email = `smoke-${stamp}@example.com`;
 const password = "Smoke-Test-Passw0rd!";
 const displayName = "Smoke Sąsiad";
+// A second account for the participation steps (joins the first user's event).
+const email2 = `smoke-${stamp}-drugi@example.com`;
+const displayName2 = "Smoke Drugi";
 // Any well-formed id: only redirects to it are checked with this path (Location headers, never the page).
 const eventPath = "/wydarzenia/00000000-0000-4000-8000-000000000000";
 // The exact key set of EventDTO (src/types.ts): nothing else about the creator may leak into the payload.
-const EVENT_DTO_KEYS = ["authorId", "authorName", "description", "id", "lat", "lng", "startsAt", "tags", "title"];
+const EVENT_DTO_KEYS = [
+  "authorId",
+  "authorName",
+  "description",
+  "id",
+  "lat",
+  "lng",
+  "participantCount",
+  "startsAt",
+  "tags",
+  "title",
+];
+// The exact key sets of ParticipationDTO and ParticipantDTO (src/types.ts): never an email.
+const PARTICIPATION_KEYS = ["joined", "participants", "state"];
+const PARTICIPANT_KEYS = ["isAuthor", "joinedAt", "name", "userId"];
+// One cookie jar per user: the default jar is the first user's, jar2 the second user's.
 const jar = new Map();
+const jar2 = new Map();
 
 // Safety guard: never sign up smoke users in a non-local Supabase by accident.
 // A script cannot see which Supabase the server uses, so this reads the config file the server would load:
@@ -24,7 +46,6 @@ if (/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(BASE_URL) && process.env
   const file = isLocalRun ? ".dev.vars.local" : ".dev.vars";
   let url = "";
   try {
-    const { readFileSync } = await import("node:fs");
     url = /^SUPABASE_URL=(.*)$/m.exec(readFileSync(file, "utf8"))?.[1].trim() ?? "";
   } catch {
     // Without .dev.vars.local the dev server would fall back to .dev.vars (hosted), so a missing file is an error.
@@ -43,44 +64,44 @@ if (/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(BASE_URL) && process.env
   }
 }
 
-function cookieHeader() {
-  return [...jar.entries()].map(([k, v]) => `${k}=${v}`).join("; ");
+function cookieHeader(cookies) {
+  return [...cookies.entries()].map(([k, v]) => `${k}=${v}`).join("; ");
 }
 
-function storeCookies(response) {
+function storeCookies(response, cookies) {
   for (const raw of response.headers.getSetCookie()) {
     const [pair, ...attrs] = raw.split(";");
     const [name, ...rest] = pair.split("=");
     const expired = attrs.some((a) => /max-age=0/i.test(a.trim()));
-    if (expired) jar.delete(name.trim());
-    else jar.set(name.trim(), rest.join("="));
+    if (expired) cookies.delete(name.trim());
+    else cookies.set(name.trim(), rest.join("="));
   }
 }
 
-async function request(path, { method = "GET", form } = {}) {
+async function request(path, { method = "GET", form, cookies = jar } = {}) {
   const response = await fetch(BASE_URL + path, {
     method,
     redirect: "manual",
     headers: {
-      Cookie: cookieHeader(),
+      Cookie: cookieHeader(cookies),
       Origin: BASE_URL,
       ...(form ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
     },
     body: form ? new URLSearchParams(form).toString() : undefined,
   });
-  storeCookies(response);
+  storeCookies(response, cookies);
   return { status: response.status, location: response.headers.get("location") ?? "", html: await response.text() };
 }
 
-// JSON variant for API routes: same cookie jar. `raw` sends a body verbatim (e.g. malformed JSON).
-async function requestJson(path, { method = "POST", json, raw } = {}) {
+// JSON variant for API routes: same cookie jars. `raw` sends a body verbatim (e.g. malformed JSON).
+async function requestJson(path, { method = "POST", json, raw, cookies = jar } = {}) {
   const response = await fetch(BASE_URL + path, {
     method,
     redirect: "manual",
-    headers: { Cookie: cookieHeader(), Origin: BASE_URL, "Content-Type": "application/json" },
+    headers: { Cookie: cookieHeader(cookies), Origin: BASE_URL, "Content-Type": "application/json" },
     body: raw ?? JSON.stringify(json),
   });
-  storeCookies(response);
+  storeCookies(response, cookies);
   let body = null;
   try {
     body = await response.json();
@@ -113,7 +134,92 @@ let createdEvent = null;
 
 const sameArray = (a, b) => Array.isArray(a) && a.length === b.length && a.every((v, i) => v === b[i]);
 
+// Filled by the second user's join step.
+let secondUserId = null;
+const participantsPath = (id = createdEvent?.id ?? "missing-created-event") => `/api/events/${id}/participants`;
+// No participation payload may contain either test user's email, anywhere.
+const noEmail = (b) => {
+  const text = JSON.stringify(b ?? null);
+  return !text.includes(email) && !text.includes(email2);
+};
+// Exact ParticipationDTO shape (every participant too), and no email.
+const isParticipation = (b) =>
+  sameArray(Object.keys(b ?? {}).sort(), PARTICIPATION_KEYS) &&
+  Array.isArray(b.participants) &&
+  b.participants.every((p) => sameArray(Object.keys(p ?? {}).sort(), PARTICIPANT_KEYS)) &&
+  noEmail(b);
+const onlyAuthorListed = (b) =>
+  isParticipation(b) &&
+  b.participants.length === 1 &&
+  b.participants[0].userId === createdEvent?.authorId &&
+  b.participants[0].isAuthor === true &&
+  b.participants[0].name === displayName;
+
+// Anonymous route sweep (test-plan risk #7): every page and API route under src/pages/, including ones
+// added later, must answer an anonymous request with a redirect to sign-in (pages) or 401 (/api/*).
+// The public allowlist below must stay the same as PUBLIC_PATH_PREFIXES / PUBLIC_PATHS_EXACT in
+// src/middleware.ts: a route public there is skipped here, so widening one without the other shows up.
+const SWEEP_PUBLIC_RULES = {
+  prefixes: ["/auth/", "/_astro/", "/brand/"],
+  exact: [
+    "/api/auth/signin",
+    "/api/auth/signup",
+    "/api/auth/signout",
+    "/favicon.png",
+    "/favicon.svg",
+    "/apple-touch-icon.png",
+  ],
+};
+const SWEEP_PARAM_ID = "00000000-0000-4000-8000-000000000000";
+const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
+const isSweepPublic = (path) =>
+  SWEEP_PUBLIC_RULES.exact.includes(path) || SWEEP_PUBLIC_RULES.prefixes.some((p) => path.startsWith(p));
+
+// Read from the repo checkout (CI runs smoke from it); resolved from this file, not the cwd.
+function sweepRoutes() {
+  const pagesDir = join(import.meta.dirname, "..", "src", "pages");
+  const files = readdirSync(pagesDir, { recursive: true, withFileTypes: true })
+    .filter((d) => d.isFile() && /\.(astro|ts)$/.test(d.name) && !d.name.endsWith(".d.ts"))
+    .map((d) => join(d.parentPath, d.name));
+  const routes = [];
+  for (const file of files) {
+    const segments = relative(pagesDir, file).split(/[\\/]/);
+    // Astro does not route files or folders starting with "_".
+    if (segments.some((s) => s.startsWith("_"))) continue;
+    const parts = segments.map((s, i) => (i === segments.length - 1 ? s.replace(/\.(astro|ts)$/, "") : s));
+    if (parts.at(-1) === "index") parts.pop();
+    const path = "/" + parts.map((s) => (/^\[.+\]$/.test(s) ? SWEEP_PARAM_ID : s)).join("/");
+    if (isSweepPublic(path)) continue;
+    if (path.startsWith("/api/")) {
+      const source = readFileSync(file, "utf8");
+      const exported = HTTP_METHODS.filter((m) =>
+        new RegExp(`export\\s+(const\\s+${m}\\b|(async\\s+)?function\\s+${m}\\b)`).test(source),
+      );
+      routes.push({ path, api: true, methods: [...new Set(["GET", ...exported])] });
+    } else {
+      routes.push({ path, api: false, methods: ["GET"] });
+    }
+  }
+  return routes.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+const sweptRoutes = sweepRoutes();
+if (sweptRoutes.length === 0) {
+  console.error("Route sweep found no routes under src/pages/: the walk is broken.");
+  process.exit(1);
+}
+const sweepSteps = sweptRoutes.flatMap(({ path, api, methods }) =>
+  methods.map((method) => [
+    `sweep: anonymous ${method} ${path} is ${api ? "401" : "sent to signin"}`,
+    () => request(path, { method, cookies: new Map() }),
+    api ? { status: 401 } : { status: 302, location: "/auth/signin" },
+  ]),
+);
+console.log(`Route sweep: ${sweepSteps.length} anonymous request(s) across ${sweptRoutes.length} route(s)\n`);
+
 const steps = [
+  // Runs first, while no one is signed in (each request also uses its own empty jar).
+  ...sweepSteps,
   ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["sample api route rejects anonymous user", () => request("/api/nonexistent-probe"), { status: 401 }],
   // Brand assets must load signed out (sign-in page tab, link previews), not redirect to signin.
@@ -167,6 +273,7 @@ const steps = [
       body: (b) =>
         sameArray(Object.keys(b ?? {}).sort(), EVENT_DTO_KEYS) &&
         b.authorName === displayName &&
+        b.participantCount === 1 &&
         b.title === validEvent.title &&
         b.lat === validEvent.lat &&
         b?.lng === validEvent.lng &&
@@ -208,6 +315,108 @@ const steps = [
   ],
   ["event details page: unknown id is 404", () => request(`/wydarzenia/${randomUUID()}`), { status: 404 }],
   ["event details page: malformed id is 404", () => request("/wydarzenia/not-a-uuid"), { status: 404 }],
+  [
+    "participants: the author is listed alone, as author",
+    () => requestJson(participantsPath(), { method: "GET" }),
+    { status: 200, body: (b) => onlyAuthorListed(b) && b.joined === true && b.state === "author" },
+  ],
+  [
+    "participants: the author cannot leave",
+    () => requestJson(participantsPath(), { method: "DELETE" }),
+    { status: 409, body: (b) => typeof b?.message === "string" && noEmail(b) },
+  ],
+  [
+    "participants: the author is still listed after the refused leave",
+    () => requestJson(participantsPath(), { method: "GET" }),
+    { status: 200, body: (b) => onlyAuthorListed(b) && b.state === "author" },
+  ],
+  [
+    "second user signs up",
+    () =>
+      request("/api/auth/signup", {
+        method: "POST",
+        form: { email: email2, password, display_name: displayName2 },
+        cookies: jar2,
+      }),
+    { status: 302, location: "/auth/confirm-email" },
+  ],
+  [
+    "second user signs in",
+    () => request("/api/auth/signin", { method: "POST", form: { email: email2, password }, cookies: jar2 }),
+    { status: 302, location: "/" },
+  ],
+  [
+    "participants: the second user joins",
+    async () => {
+      const result = await requestJson(participantsPath(), { method: "POST", cookies: jar2 });
+      secondUserId = result.body?.participants?.find?.((p) => p.name === displayName2)?.userId ?? null;
+      return result;
+    },
+    {
+      status: 200,
+      body: (b) =>
+        isParticipation(b) &&
+        b.joined === true &&
+        b.state === "can-leave" &&
+        b.participants.length === 2 &&
+        b.participants.some((p) => p.name === displayName2 && p.isAuthor === false),
+    },
+  ],
+  [
+    "participants: a repeated join changes nothing",
+    () => requestJson(participantsPath(), { method: "POST", cookies: jar2 }),
+    {
+      status: 200,
+      body: (b) =>
+        isParticipation(b) &&
+        b.joined === true &&
+        b.participants.length === 2 &&
+        b.participants.filter((p) => p.userId === secondUserId).length === 1,
+    },
+  ],
+  [
+    "participants: the author sees both, author first",
+    () => requestJson(participantsPath(), { method: "GET" }),
+    {
+      status: 200,
+      body: (b) =>
+        isParticipation(b) &&
+        b.state === "author" &&
+        b.participants.length === 2 &&
+        b.participants[0].userId === createdEvent?.authorId &&
+        b.participants[0].isAuthor === true &&
+        b.participants[1].userId === secondUserId &&
+        b.participants[1].name === displayName2,
+    },
+  ],
+  [
+    "participants: the second user leaves",
+    () => requestJson(participantsPath(), { method: "DELETE", cookies: jar2 }),
+    {
+      status: 200,
+      body: (b) =>
+        isParticipation(b) &&
+        b.joined === false &&
+        b.state === "can-join" &&
+        b.participants.length === 1 &&
+        !b.participants.some((p) => p.userId === secondUserId),
+    },
+  ],
+  [
+    "participants: unknown event is 404",
+    () => requestJson(participantsPath(randomUUID()), { method: "GET" }),
+    { status: 404, body: (b) => typeof b?.message === "string" },
+  ],
+  [
+    "participants: joining an unknown event is 404",
+    () => requestJson(participantsPath(randomUUID()), { method: "POST", cookies: jar2 }),
+    { status: 404, body: (b) => typeof b?.message === "string" },
+  ],
+  [
+    "participants: malformed event id is 404",
+    () => requestJson(participantsPath("not-a-uuid"), { method: "GET" }),
+    { status: 404, body: (b) => typeof b?.message === "string" },
+  ],
   ["signed-in user bounces off signin page", () => request("/auth/signin"), { status: 302, location: "/" }],
   [
     "signed-in user on signin page goes to next",
@@ -219,6 +428,17 @@ const steps = [
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, location: "/" }],
   ["home redirects after signout", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["events api rejects anonymous user", () => requestJson("/api/events", { json: validEvent }), { status: 401 }],
+  ["participants api: anonymous GET is 401", () => requestJson(participantsPath(), { method: "GET" }), { status: 401 }],
+  [
+    "participants api: anonymous POST is 401",
+    () => requestJson(participantsPath(), { method: "POST" }),
+    { status: 401 },
+  ],
+  [
+    "participants api: anonymous DELETE is 401",
+    () => requestJson(participantsPath(), { method: "DELETE" }),
+    { status: 401 },
+  ],
 ];
 
 let failed = 0;
