@@ -1,10 +1,10 @@
 ---
 change_id: join-event
 title: Join event
-status: implemented
+status: archived
 created: 2026-12-22
 updated: 2026-12-22
-archived_at: null
+archived_at: 2026-12-22T13:29:32Z
 ---
 
 ## Notes

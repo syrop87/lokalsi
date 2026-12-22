@@ -13,8 +13,8 @@
    It only says "Zaloguj się" today. Add a logo, a one-line tagline (e.g. "Poznaj sąsiadów przez wspólne pasje") and 2–3 bullets or a map illustration. For a demo it is the landing page. ~1–2 h.
 3. **Demo seed data**
    A nearly empty map makes for a weak pitch. Add a seed script with 10–15 realistic events across Włochy: varied tags, dates relative to "now" (only upcoming events show), several named authors. ~1–2 h. Biggest win per hour on this list.
-4. **Fix the map popup clipping** (roadmap known issue, 2026-12-11)
-   Popups for pins near the top edge get cut off on desktop, and it will happen on a projector. Likely cause: `maxBounds` + `maxBoundsViscosity={1}` in `src/components/map/EventMap.tsx`. Suggested change: `/10x-new map-popup-clipping`. ~1 h.
+4. ~~**Fix the map popup clipping**~~ **Done 2026-12-22** (`map-popup-clipping`)
+   Popups for pins near the edge were cut off because `maxBounds` pulled the map back after Leaflet panned to fit them. The bounds are now lifted while a popup is open.
 
 ## Tier 2: brand and first impression
 

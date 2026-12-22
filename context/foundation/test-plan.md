@@ -80,8 +80,8 @@ runner in place.
 | #   | Phase name                       | Goal (one line)                                                                                                                                   | Risks covered  | Test types                           | Status      | Change folder                                        |
 | --- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------ | ----------- | ---------------------------------------------------- |
 | 1   | Test runner bootstrap            | Install and configure Vitest for Astro/Workers, `npm test` in CI, one seed test on existing code, cookbook §6.1 — so S-03 can be built test-first | enables #1, #3 | unit (seed), CI gate                 | complete    | context/archive/2026-12-04-testing-runner-bootstrap/ |
-| 2   | Event time and place correctness | Prove events keep their Warsaw date/time, upcoming boundary and location, and the server rejects bad input — built test-first inside S-03         | #1, #3         | unit + integration                   | complete    | context/changes/post-event-on-map/                   |
-| 3   | Access and privacy               | Prove the author-only rule, no email leakage and the login wall on every new route                                                                | #2, #6, #7     | integration (two-user checks), smoke | complete    | context/changes/join-event/                          |
+| 2   | Event time and place correctness | Prove events keep their Warsaw date/time, upcoming boundary and location, and the server rejects bad input — built test-first inside S-03         | #1, #3         | unit + integration                   | complete    | context/archive/2026-12-04-post-event-on-map/        |
+| 3   | Access and privacy               | Prove the author-only rule, no email leakage and the login wall on every new route                                                                | #2, #6, #7     | integration (two-user checks), smoke | complete    | context/archive/2026-12-22-join-event/               |
 | 4   | Deploy pipeline safety           | Prove production gets only CI-green `main`, with matching hosted migrations and a passing live smoke                                              | #4             | CI gate, post-deploy smoke, runbook  | not started | —                                                    |
 | 5   | Cancellation lifecycle           | Prove who sees a cancelled event, with its message, and until when                                                                                | #5             | integration                          | not started | —                                                    |
 
@@ -93,7 +93,7 @@ with S-04/S-05. Phase 4 must land before real users. Phase 5 waits for S-07.
 | Layer              | Tool                                            | Version                   | Notes                                                                                                        |
 | ------------------ | ----------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | unit + integration | Vitest                                          | 5.1.x                     | Node runtime; `getViteConfig` not used (Cloudflare plugin crashes under Vitest); pool-workers needs Vitest 4 |
-| data access checks | `scripts/rls-check.mjs` (plain Node, zero deps) | n/a                       | Two-user RLS check on `profiles`; runs in CI against local Supabase                                          |
+| data access checks | `scripts/rls-check.mjs` (plain Node, zero deps) | n/a                       | Two-user RLS checks on `profiles`, `events`, `event_participants`; CI runs it against local Supabase         |
 | auth-flow smoke    | `scripts/smoke.mjs` (plain Node, zero deps)     | n/a                       | Runs in CI against the production preview with local Supabase                                                |
 | static             | ESLint (type-checked) + `astro check`           | eslint ^10, typescript ^6 | Already a CI gate                                                                                            |
 | e2e                | none                                            | —                         | Not planned; manual phone checks cover mobile flows until a risk needs a browser                             |
@@ -216,7 +216,11 @@ the relevant rollout phase ships; before that, the sub-section reads
   exact keys and no email; smoke gained per-user cookie jars, a second
   user joining and leaving, the email string search and the anonymous
   route sweep (11 requests across 7 routes at close). The sweep and
-  email-leak gate is now required in the CI smoke job.
+  email-leak gate is now required in the CI smoke job. Evidence for
+  Phase 4 (risk #4): S-05 was deployed by hand from `feat/join-event`
+  before merge; an agent-run `npm run build` without `CLOUDFLARE_ENV=local`
+  pointed smoke at hosted (lessons.md); this PC's clock ran ~3 s ahead of
+  hosted, so time-boundary checks need a margin against the database clock.
 
 ## 7. What We Deliberately Don't Test
 

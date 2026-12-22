@@ -43,7 +43,7 @@ A person new to an area has no way to reach neighbours they don't know yet, so t
 | S-01 | login-wall-polish          | sign up, stay logged in, log out, and see nothing without login, in Polish  | —             | FR-001, FR-002          | done     |
 | S-03 | post-event-on-map          | post an event with a map pin and see it on the neighbourhood map            | S-01, F-01    | FR-004, FR-006, FR-014  | done     |
 | S-04 | event-details              | open a pin and see the event's details and who created it                   | S-03          | FR-005, US-01           | done |
-| S-05 | join-event                 | join and leave a neighbour's event and see who has joined                   | S-04          | FR-008, FR-009, FR-010, US-01 | in-progress |
+| S-05 | join-event                 | join and leave a neighbour's event and see who has joined                   | S-04          | FR-008, FR-009, FR-010, US-01 | done |
 | S-02 | profile-hobbies            | write a self-description and choose hobbies in my profile                   | S-01, F-01    | FR-003, FR-013          | ready    |
 | S-06 | recommended-pins           | see events matching my hobbies as distinct pins on the map                  | S-02, S-03    | FR-015, US-01           | proposed |
 | S-07 | cancel-event-with-message  | cancel my own event with a message that joiners still see until its date    | S-05          | FR-007, US-01           | proposed |
@@ -132,7 +132,7 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** This is the north-star slice; it needs a second user to demonstrate, so verification requires two test accounts.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-02: Profile and hobbies
 
@@ -178,14 +178,14 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 | S-01       | login-wall-polish         | Whole-site login wall with Polish interface             | done                  | Archived 2026-11-27                        |
 | S-03       | post-event-on-map         | Post an event with a map pin                            | done                  | Archived 2026-12-11                        |
 | S-04       | event-details             | Event details with creator                              | yes                   | Run `/10x-plan event-details` (north star) |
-| S-05       | join-event                | Join/leave an event and list participants               | no                    | Needs S-04                                 |
+| S-05       | join-event                | Join/leave an event and list participants               | done                  | Archived 2026-12-22                        |
 | S-02       | profile-hobbies           | Profile self-description and hobbies                    | yes                   | Run `/10x-plan profile-hobbies`; backfill profiles |
 | S-06       | recommended-pins          | Distinct pins for hobby-matching events                 | no                    | Needs S-02                                 |
 | S-07       | cancel-event-with-message | Author cancels event with a message                     | no                    | Needs S-05                                 |
 
 ## Known Issues
 
-- **Desktop: popups of pins near the top edge of the map are cut off** (found 2026-12-11, after S-04). On desktop, a pin in the upper part of the map opens a popup that does not fit; dragging the map down to reveal it snaps back. Likely cause: `src/components/map/EventMap.tsx` sets `maxBounds={MAX_BOUNDS}` with `maxBoundsViscosity={1}`, so neither dragging nor Leaflet's popup auto-pan can move past the Włochy bounds. Options: pad the bounds (at least on the top side), lower the viscosity, or open the popup below the pin. Check that the phone layout and the details sheet still behave. Not tied to a roadmap item; open it as a small fix change (e.g. `/10x-new map-popup-clipping` on `feat/map-popup-clipping`).
+- ~~**Desktop: popups of pins near the top edge of the map are cut off**~~ (found 2026-12-11, after S-04) — Fixed 2026-12-22 in `map-popup-clipping`. Cause: Leaflet panned to fit the popup, then `maxBounds` pulled the map back when that pan ended; on large screens the view is bigger than the bounds, so the map was held centred. `src/components/map/EventMap.tsx` now lifts the bounds while a popup is open and restores them when it closes.
 
 ## Open Roadmap Questions
 
@@ -211,3 +211,4 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 - **S-01: user can sign up, stay logged in across visits, log out, and sees nothing but sign-up/login until logged in, with interface text in Polish** — Archived 2026-11-27 → `context/archive/2026-11-27-login-wall-polish/`. Lesson: —.
 - **S-03: user can post an event with title, description, date/time, tags and a pin on the neighbourhood map, and see upcoming events as pins** — Archived 2026-12-11 → `context/archive/2026-12-04-post-event-on-map/`. Lesson: "Set table privileges explicitly in every migration" (`context/foundation/lessons.md`).
 - **S-04: user can open a pin and see the event's details, including who created it.** — Archived 2026-12-11 → `context/archive/2026-12-11-event-details/`. Lesson: —.
+- **S-05: user can join and leave a neighbour's event, the author is automatically a participant, and everyone logged in sees participants by name with their self-description** — Archived 2026-12-22 → `context/archive/2026-12-22-join-event/`. Lesson: "Agents run the app as a local-env build + preview, never the dev server" (`context/foundation/lessons.md`).
