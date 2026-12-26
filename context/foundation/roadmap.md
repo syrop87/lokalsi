@@ -177,11 +177,11 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 | F-01       | rls-verification-baseline | Prove migrations and author-only access rules           | done                  | Archived 2026-11-27                        |
 | S-01       | login-wall-polish         | Whole-site login wall with Polish interface             | done                  | Archived 2026-11-27                        |
 | S-03       | post-event-on-map         | Post an event with a map pin                            | done                  | Archived 2026-12-11                        |
-| S-04       | event-details             | Event details with creator                              | yes                   | Run `/10x-plan event-details` (north star) |
+| S-04       | event-details             | Event details with creator                              | done                  | Archived 2026-12-11                         |
 | S-05       | join-event                | Join/leave an event and list participants               | done                  | Archived 2026-12-22                        |
-| S-02       | profile-hobbies           | Profile self-description and hobbies                    | yes                   | Run `/10x-plan profile-hobbies`            |
-| S-06       | recommended-pins          | Distinct pins for hobby-matching events                 | no                    | Needs S-02                                 |
-| S-07       | cancel-event-with-message | Author cancels event with a message                     | no                    | Needs S-05                                 |
+| S-02       | profile-hobbies           | Profile self-description and hobbies                    | done                  | Archived 2026-12-22                        |
+| S-06       | recommended-pins          | Distinct pins for hobby-matching events                 | yes                   | Run `/10x-plan recommended-pins`           |
+| S-07       | cancel-event-with-message | Author cancels event with a message                     | yes                   | Run `/10x-plan cancel-event-with-message` |
 
 ## Known Issues
 
