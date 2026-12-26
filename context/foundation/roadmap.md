@@ -45,7 +45,7 @@ A person new to an area has no way to reach neighbours they don't know yet, so t
 | S-04 | event-details              | open a pin and see the event's details and who created it                   | S-03          | FR-005, US-01           | done |
 | S-05 | join-event                 | join and leave a neighbour's event and see who has joined                   | S-04          | FR-008, FR-009, FR-010, US-01 | done |
 | S-02 | profile-hobbies            | write a self-description and choose hobbies in my profile                   | S-01, F-01    | FR-003, FR-013          | done     |
-| S-06 | recommended-pins           | see events matching my hobbies as distinct pins on the map                  | S-02, S-03    | FR-015, US-01           | in-progress |
+| S-06 | recommended-pins           | see events matching my hobbies as distinct pins on the map                  | S-02, S-03    | FR-015, US-01           | done     |
 | S-07 | cancel-event-with-message  | cancel my own event with a message that joiners still see until its date    | S-05          | FR-007, US-01           | proposed |
 
 ## Streams
@@ -156,7 +156,7 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Depends on both hobbies and events; it is the domain rule of the product, so it must land before the milestone closes.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-07: Cancel an event with a message
 
@@ -180,7 +180,7 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 | S-04       | event-details             | Event details with creator                              | done                  | Archived 2026-12-11                         |
 | S-05       | join-event                | Join/leave an event and list participants               | done                  | Archived 2026-12-22                        |
 | S-02       | profile-hobbies           | Profile self-description and hobbies                    | done                  | Archived 2026-12-22                        |
-| S-06       | recommended-pins          | Distinct pins for hobby-matching events                 | yes                   | Run `/10x-plan recommended-pins`           |
+| S-06       | recommended-pins          | Distinct pins for hobby-matching events                 | done                  | Archived 2026-12-26                        |
 | S-07       | cancel-event-with-message | Author cancels event with a message                     | yes                   | Run `/10x-plan cancel-event-with-message` |
 
 ## Known Issues
@@ -213,3 +213,4 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 - **S-04: user can open a pin and see the event's details, including who created it.** — Archived 2026-12-11 → `context/archive/2026-12-11-event-details/`. Lesson: —.
 - **S-05: user can join and leave a neighbour's event, the author is automatically a participant, and everyone logged in sees participants by name with their self-description** — Archived 2026-12-22 → `context/archive/2026-12-22-join-event/`. Lesson: "Agents run the app as a local-env build + preview, never the dev server" (`context/foundation/lessons.md`).
 - **S-02: user can write a short self-description and choose hobbies from the fixed tag list in their profile.** — Archived 2026-12-22 → `context/archive/2026-12-22-profile-hobbies/`. Lesson: —.
+- **S-06: user can see events matching one of their hobbies as distinct pins on the map.** — Archived 2026-12-26 → `context/archive/2026-12-26-recommended-pins/`. Lesson: —.

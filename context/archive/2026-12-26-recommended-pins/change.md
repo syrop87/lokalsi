@@ -1,10 +1,10 @@
 ---
 change_id: recommended-pins
 title: Recommended pins
-status: implemented
+status: archived
 created: 2026-12-26
 updated: 2026-12-26
-archived_at: null
+archived_at: 2026-12-26T12:51:22Z
 ---
 
 ## Notes
