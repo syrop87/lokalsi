@@ -7,6 +7,7 @@ import { useCreateEvent, type CreateEventFormValues, type DraftPosition } from "
 import { useEventDetails } from "@/components/hooks/useEventDetails";
 import { Button } from "@/components/ui/button";
 import { AREA_BOUNDS, MAP_CENTER, MAP_MIN_ZOOM, MAP_ZOOM, TILE_ATTRIBUTION, TILE_URL } from "@/lib/map-config";
+import { isRecommended } from "@/lib/recommendation";
 import { cn } from "@/lib/utils";
 import type { EventDTO, TagSlug } from "@/types";
 
@@ -15,7 +16,7 @@ import EventDetailsSheet from "./EventDetailsSheet";
 import EventPopupContent from "./EventPopupContent";
 import MapEmptyState from "./MapEmptyState";
 import PlacingBanner from "./PlacingBanner";
-import { draftPinIcon, eventPinIcon } from "./eventPin";
+import { draftPinIcon, eventPinIcon, recommendedPinIcon } from "./eventPin";
 
 interface EventMapProps {
   initialEvents: EventDTO[];
@@ -32,7 +33,7 @@ const MAX_BOUNDS: [[number, number], [number, number]] = [
   [AREA_BOUNDS.north, AREA_BOUNDS.east],
 ];
 
-export default function EventMap({ initialEvents, initialOpenEvent, loadFailed }: EventMapProps) {
+export default function EventMap({ initialEvents, hobbies, initialOpenEvent, loadFailed }: EventMapProps) {
   // Held in state so the create flow can append new events without a reload.
   const [events, setEvents] = useState<EventDTO[]>(initialEvents);
   const [openEventId, setOpenEventId] = useState<string | null>(null);
@@ -72,7 +73,13 @@ export default function EventMap({ initialEvents, initialOpenEvent, loadFailed }
         <PopupBoundsHandler />
         {create.status === "placing" && <PlacementHandler onPlace={create.placeDraft} />}
         {events.map((event) => (
-          <EventMarker key={event.id} event={event} autoOpen={event.id === openEventId} onShowDetails={details.open} />
+          <EventMarker
+            key={event.id}
+            event={event}
+            recommended={isRecommended(event.tags, hobbies)}
+            autoOpen={event.id === openEventId}
+            onShowDetails={details.open}
+          />
         ))}
         {create.draftPosition && (
           <Marker
@@ -159,11 +166,13 @@ function PopupBoundsHandler() {
 
 interface EventMarkerProps {
   event: EventDTO;
+  /** Matches one of the viewer's hobbies: distinct pin, and a badge in the popup. */
+  recommended: boolean;
   autoOpen: boolean;
   onShowDetails: (event: EventDTO) => void;
 }
 
-function EventMarker({ event, autoOpen, onShowDetails }: EventMarkerProps) {
+function EventMarker({ event, recommended, autoOpen, onShowDetails }: EventMarkerProps) {
   const markerRef = useRef<LeafletMarker>(null);
 
   // A just-created event opens its popup so the author sees it landed.
@@ -172,9 +181,15 @@ function EventMarker({ event, autoOpen, onShowDetails }: EventMarkerProps) {
   }, [autoOpen]);
 
   return (
-    <Marker ref={markerRef} position={[event.lat, event.lng]} icon={eventPinIcon}>
+    <Marker
+      ref={markerRef}
+      position={[event.lat, event.lng]}
+      icon={recommended ? recommendedPinIcon : eventPinIcon}
+      // The pin's accessible name: Leaflet applies `alt` only to <img> icons.
+      title={recommended ? `${event.title} – pasuje do Twoich hobby` : event.title}
+    >
       <Popup>
-        <EventPopupContent event={event} onShowDetails={onShowDetails} />
+        <EventPopupContent event={event} recommended={recommended} onShowDetails={onShowDetails} />
       </Popup>
     </Marker>
   );

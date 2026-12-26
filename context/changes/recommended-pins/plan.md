@@ -209,30 +209,30 @@ None. The change can be rolled back by reverting its commits.
 
 #### Automated
 
-- [x] 1.1 Unit tests pass, including the recommendation rule: `npm test`
-- [x] 1.2 Linting passes: `npm run lint`
-- [x] 1.3 Type checking passes: `npx astro check`
-- [x] 1.4 Local-env build passes: `CLOUDFLARE_ENV=local npm run build`
-- [x] 1.5 Smoke test passes against the local-env preview with local Supabase: `npm run smoke`
+- [x] 1.1 Unit tests pass, including the recommendation rule: `npm test` — 45dad4e
+- [x] 1.2 Linting passes: `npm run lint` — 45dad4e
+- [x] 1.3 Type checking passes: `npx astro check` — 45dad4e
+- [x] 1.4 Local-env build passes: `CLOUDFLARE_ENV=local npm run build` — 45dad4e
+- [x] 1.5 Smoke test passes against the local-env preview with local Supabase: `npm run smoke` — 45dad4e
 
 #### Manual
 
-- [ ] 1.6 The map and a shared event link look and work as before
+- [x] 1.6 The map and a shared event link look and work as before — 45dad4e
 
 ### Phase 2: Pin and popup
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm test`
-- [ ] 2.2 Linting passes: `npm run lint`
-- [ ] 2.3 UI token scan passes: `npm run ui:scan`
-- [ ] 2.4 Type checking passes: `npx astro check`
-- [ ] 2.5 Local-env build passes: `CLOUDFLARE_ENV=local npm run build`
+- [x] 2.1 Unit tests pass: `npm test`
+- [x] 2.2 Linting passes: `npm run lint`
+- [x] 2.3 UI token scan passes: `npm run ui:scan`
+- [x] 2.4 Type checking passes: `npx astro check`
+- [x] 2.5 Local-env build passes: `CLOUDFLARE_ENV=local npm run build`
 
 #### Manual
 
-- [ ] 2.6 With hobby `joga`, a `joga` event has the star pin and badge, while `szachy` and `inne` events are plain
-- [ ] 2.7 A newly created event with a matching tag gets the star pin without a reload
-- [ ] 2.8 After removing the hobby and reloading, the event has a plain pin and no badge
-- [ ] 2.9 Plain and recommended pins are easy to tell apart at phone width
-- [ ] 2.10 `/dev/ui` shows both pins and the badge (run `npm run dev:local` in your own terminal)
+- [x] 2.6 With hobby `joga`, a `joga` event has the star pin and badge, while `szachy` and `inne` events are plain
+- [x] 2.7 A newly created event with a matching tag gets the star pin without a reload
+- [x] 2.8 After removing the hobby and reloading, the event has a plain pin and no badge
+- [x] 2.9 Plain and recommended pins are easy to tell apart at phone width
+- [x] 2.10 `/dev/ui` shows both pins and the badge (run `npm run dev:local` in your own terminal)
