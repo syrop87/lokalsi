@@ -117,12 +117,24 @@ const sections = "space-y-4 border-b p-4";
         ))}
       </div>
       <TagList tags={fixtureEvent.tags} />
+      <p class="text-sm text-muted-foreground">Map pins: plain, recommended (matches a hobby).</p>
+      <div class="flex gap-4">
+        <div class="event-pin">
+          <span class="event-pin__dot"></span>
+        </div>
+        <div class="event-pin event-pin--recommended">
+          <span class="event-pin__dot"></span>
+        </div>
+      </div>
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="rounded-md border p-3">
           <EventPopupContent event={fixtureEvent} onShowDetails={noop} />
         </div>
         <div class="rounded-md border p-3">
           <EventPopupContent event={fixtureNoAuthor} onShowDetails={noop} />
+        </div>
+        <div class="rounded-md border p-3">
+          <EventPopupContent event={fixtureEvent} recommended onShowDetails={noop} />
         </div>
       </div>
       <div class="flex max-h-128 flex-col rounded-md border">

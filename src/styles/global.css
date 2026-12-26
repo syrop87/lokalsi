@@ -8,7 +8,8 @@
  * Raw copy: context/changes/map-home-ui/tweakcn-nature.json (applied 2026-12-12).
  * Local overrides: --font-sans names the self-hosted "Montserrat Variable"
  * (@fontsource-variable/montserrat, imported in Layout.astro); --pin and
- * --pin-border are local role tokens for the map pin; the preset's
+ * --pin-border are local role tokens for the map pin (--pin-recommended for
+ * events matching the viewer's hobbies); the preset's
  * --destructive-foreground is dropped (nothing uses it).
  */
 :root {
@@ -46,6 +47,7 @@
   --sidebar-ring: oklch(0.5234 0.1347 144.1672);
   --pin: var(--primary);
   --pin-border: oklch(1 0 0);
+  --pin-recommended: oklch(0.64 0.14 62);
   --font-sans: "Montserrat Variable", sans-serif;
   --font-serif: Merriweather, serif;
   --font-mono: Source Code Pro, monospace;
@@ -94,6 +96,7 @@
   --sidebar-ring: oklch(0.6731 0.1624 144.2083);
   --pin: var(--primary);
   --pin-border: oklch(1 0 0);
+  --pin-recommended: oklch(0.64 0.14 62);
 }
 
 @theme inline {
@@ -134,6 +137,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-pin: var(--pin);
   --color-pin-border: var(--pin-border);
+  --color-pin-recommended: var(--pin-recommended);
   --font-sans: var(--font-sans);
   --font-serif: var(--font-serif);
   --font-mono: var(--font-mono);
@@ -182,6 +186,23 @@
   background: var(--pin);
   box-shadow: var(--shadow-md);
   transform: rotate(-45deg);
+}
+
+/* Recommended pin: the event matches one of the viewer's hobbies. The star tells it apart without colour. */
+.event-pin--recommended .event-pin__dot {
+  display: grid;
+  place-items: center;
+  background: var(--pin-recommended);
+}
+
+/* Turned back upright inside the rotated dot. */
+.event-pin--recommended .event-pin__dot::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: var(--pin-border);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  transform: rotate(45deg);
 }
 
 /* Draft pin: the place chosen in the create flow before the event is saved. */

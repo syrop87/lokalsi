@@ -3,7 +3,7 @@ project: Lokalsi
 version: 1
 status: draft
 created: 2026-11-20
-updated: 2026-12-22
+updated: 2026-12-26
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -45,7 +45,7 @@ A person new to an area has no way to reach neighbours they don't know yet, so t
 | S-04 | event-details              | open a pin and see the event's details and who created it                   | S-03          | FR-005, US-01           | done |
 | S-05 | join-event                 | join and leave a neighbour's event and see who has joined                   | S-04          | FR-008, FR-009, FR-010, US-01 | done |
 | S-02 | profile-hobbies            | write a self-description and choose hobbies in my profile                   | S-01, F-01    | FR-003, FR-013          | done     |
-| S-06 | recommended-pins           | see events matching my hobbies as distinct pins on the map                  | S-02, S-03    | FR-015, US-01           | proposed |
+| S-06 | recommended-pins           | see events matching my hobbies as distinct pins on the map                  | S-02, S-03    | FR-015, US-01           | in-progress |
 | S-07 | cancel-event-with-message  | cancel my own event with a message that joiners still see until its date    | S-05          | FR-007, US-01           | proposed |
 
 ## Streams
@@ -156,7 +156,7 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Depends on both hobbies and events; it is the domain rule of the product, so it must land before the milestone closes.
-- **Status:** proposed
+- **Status:** in-progress
 
 ### S-07: Cancel an event with a message
 
@@ -177,11 +177,11 @@ What's already in place in the codebase as of 2026-11-20 (auto-researched + user
 | F-01       | rls-verification-baseline | Prove migrations and author-only access rules           | done                  | Archived 2026-11-27                        |
 | S-01       | login-wall-polish         | Whole-site login wall with Polish interface             | done                  | Archived 2026-11-27                        |
 | S-03       | post-event-on-map         | Post an event with a map pin                            | done                  | Archived 2026-12-11                        |
-| S-04       | event-details             | Event details with creator                              | yes                   | Run `/10x-plan event-details` (north star) |
+| S-04       | event-details             | Event details with creator                              | done                  | Archived 2026-12-11                         |
 | S-05       | join-event                | Join/leave an event and list participants               | done                  | Archived 2026-12-22                        |
-| S-02       | profile-hobbies           | Profile self-description and hobbies                    | yes                   | Run `/10x-plan profile-hobbies`            |
-| S-06       | recommended-pins          | Distinct pins for hobby-matching events                 | no                    | Needs S-02                                 |
-| S-07       | cancel-event-with-message | Author cancels event with a message                     | no                    | Needs S-05                                 |
+| S-02       | profile-hobbies           | Profile self-description and hobbies                    | done                  | Archived 2026-12-22                        |
+| S-06       | recommended-pins          | Distinct pins for hobby-matching events                 | yes                   | Run `/10x-plan recommended-pins`           |
+| S-07       | cancel-event-with-message | Author cancels event with a message                     | yes                   | Run `/10x-plan cancel-event-with-message` |
 
 ## Known Issues
 

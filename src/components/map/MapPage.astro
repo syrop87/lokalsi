@@ -7,8 +7,9 @@ import MapNotice from "@/components/map/MapNotice.astro";
 import { buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase";
 import { listUpcomingEvents } from "@/lib/services/events";
+import { getProfile } from "@/lib/services/profiles";
 import { cn } from "@/lib/utils";
-import type { EventDTO } from "@/types";
+import type { EventDTO, TagSlug } from "@/types";
 
 interface Props {
   /** An event whose details sheet is open on load (the /wydarzenia/[id] route); may be a past event. */
@@ -21,16 +22,28 @@ const { initialOpenEvent, notice } = Astro.props;
 const { user } = Astro.locals;
 
 let events: EventDTO[] = [];
+let hobbies: TagSlug[] = [];
 let loadFailed = false;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 if (supabase) {
-  try {
-    events = await listUpcomingEvents(supabase);
-  } catch (error) {
+  // Loaded together but settled apart: without hobbies the map still shows every event, just none recommended.
+  const [eventsResult, profileResult] = await Promise.allSettled([
+    listUpcomingEvents(supabase),
+    user ? getProfile(supabase, user.id) : null,
+  ]);
+  if (eventsResult.status === "fulfilled") {
+    events = eventsResult.value;
+  } else {
     // The user sees a notice; the cause must still reach the Worker logs.
     // eslint-disable-next-line no-console
-    console.error("listUpcomingEvents failed", error);
+    console.error("listUpcomingEvents failed", eventsResult.reason);
     loadFailed = true;
+  }
+  if (profileResult.status === "fulfilled") {
+    hobbies = profileResult.value?.hobbies ?? [];
+  } else {
+    // eslint-disable-next-line no-console
+    console.error("getProfile failed", profileResult.reason);
   }
 } else {
   loadFailed = true;
@@ -61,7 +74,13 @@ if (supabase) {
     {notice && <MapNotice>{notice}</MapNotice>}
     {loadFailed && <MapNotice>Nie udało się wczytać wydarzeń.</MapNotice>}
     <main class="min-h-0 flex-1">
-      <EventMap client:only="react" initialEvents={events} initialOpenEvent={initialOpenEvent} loadFailed={loadFailed}>
+      <EventMap
+        client:only="react"
+        initialEvents={events}
+        hobbies={hobbies}
+        initialOpenEvent={initialOpenEvent}
+        loadFailed={loadFailed}
+      >
         <MapLoading slot="fallback" initialOpenEvent={initialOpenEvent} />
       </EventMap>
     </main>
