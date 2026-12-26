@@ -8,7 +8,7 @@ import { useEventDetails } from "@/components/hooks/useEventDetails";
 import { Button } from "@/components/ui/button";
 import { AREA_BOUNDS, MAP_CENTER, MAP_MIN_ZOOM, MAP_ZOOM, TILE_ATTRIBUTION, TILE_URL } from "@/lib/map-config";
 import { cn } from "@/lib/utils";
-import type { EventDTO } from "@/types";
+import type { EventDTO, TagSlug } from "@/types";
 
 import CreateEventSheet from "./CreateEventSheet";
 import EventDetailsSheet from "./EventDetailsSheet";
@@ -19,6 +19,8 @@ import { draftPinIcon, eventPinIcon } from "./eventPin";
 
 interface EventMapProps {
   initialEvents: EventDTO[];
+  /** The viewer's hobbies: events with a matching tag are recommended. Empty when unset or not loaded. */
+  hobbies: TagSlug[];
   /** Opened from a /wydarzenia/<id> link: its sheet is open on load and the map starts centred on it. */
   initialOpenEvent?: EventDTO;
   /** The server could not load events: the page shows an error notice, so no empty state. */
